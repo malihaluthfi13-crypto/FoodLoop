@@ -2,7 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FOODLOOP" />
   <title>FOODLOOP — Turning Surplus into Sustainable Impact</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,6 +17,12 @@
   <!-- Lucide Icons Vanilla UMD -->
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
     html, body, #root {
       margin: 0;
       padding: 0;
@@ -22,6 +31,12 @@
       min-height: 100dvh;
       overflow: hidden;
       touch-action: manipulation;
+    }
+    .safe-top-pad {
+      padding-top: max(12px, var(--safe-top));
+    }
+    .safe-bottom-pad {
+      padding-bottom: max(10px, var(--safe-bottom));
     }
     /* Hide scrollbar for Chrome, Safari and Opera */
     .no-scrollbar::-webkit-scrollbar {
@@ -33,11 +48,11 @@
       scrollbar-width: none;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.95); }
+      from { opacity: 0; transform: scale(0.96); }
       to { opacity: 1; transform: scale(1); }
     }
     .animate-fade-in {
-      animation: fadeIn 0.6s ease-out forwards;
+      animation: fadeIn 0.45s ease-out forwards;
     }
   </style>
 </head>
@@ -45,9 +60,9 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect } = React;
+    const { useState, useEffect, useRef } = React;
 
-    // Cegah pinch-zoom & double-tap zoom di browser/mobile
+    // Cegah pinch-zoom & double-tap zoom di browser/mobile/iPadOS
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('gesturechange', (e) => e.preventDefault());
     document.addEventListener('gestureend', (e) => e.preventDefault());
@@ -105,6 +120,7 @@
         partner: 'Toko Roti Sedap Bandung',
         location: 'Cicendo, Bandung',
         deadline: 'Hari ini, 21:00 WIB',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80',
         description:
           'Roti manis dan gurih aneka varian, cocok untuk sarapan atau camilan sore hari. Terbuat dari bahan surplus berkualitas tinggi yang diselamatkan sebelum kedaluwarsa.'
@@ -126,6 +142,7 @@
         partner: 'Warung Sehat Jatinangor',
         location: 'Jatinangor, Sumedang',
         deadline: 'Hari ini, 20:30 WIB',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80',
         description:
           'Paket nasi putih hangat dengan ayam panggang bumbu rempah dan lalapan segar. Surplus katering harian yang dikemas higienis dan siap santap.'
@@ -147,6 +164,7 @@
         partner: 'Pasar Buah Segar Dago',
         location: 'Coblong, Bandung',
         deadline: 'Besok, 12:00 WIB',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80',
         description:
           'Mix buah potong dan buah utuh (apel, anggur, jeruk, stroberi) dengan tampilan tidak seragam namun rasa manis dan kaya nutrisi.'
@@ -168,6 +186,7 @@
         partner: 'Kebun Hidroponik Lembang',
         location: 'Lembang, Bandung Barat',
         deadline: 'Besok, 15:00 WIB',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80',
         description:
           'Paket sayuran hijau organik segar (selada, pakcoy, brokoli) hasil panen berlebih petani lokal Lembang, bebas pestisida.'
@@ -189,6 +208,7 @@
         partner: 'BSF Farm Bandung Timur',
         location: 'Ujungberung, Bandung',
         deadline: 'Tahan 3 Bulan',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=600&q=80',
         description:
           'Maggot BSF kering tinggi protein (42%) hasil biokonversi sisa makanan kering terverifikasi. Cocok untuk pakan unggas, ikan lele, dan burung.'
@@ -210,6 +230,7 @@
         partner: 'Penggilingan Padi Rancaekek',
         location: 'Rancaekek, Bandung',
         deadline: 'Tahan 2 Bulan',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
         description:
           'Dedak padi halus sisa penggilingan beras yang lolos uji kelayakan dan bebas kontaminasi. Ideal sebagai campuran pakan ternak.'
@@ -231,6 +252,7 @@
         partner: 'AgriLoop Jatinangor',
         location: 'Jatinangor, Sumedang',
         deadline: 'Tahan 2 Bulan',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80',
         description:
           'Campuran sisa bahan pangan kering (ampas tahu kering, biji-bijian, dan remah roti) yang telah disterilisasi untuk pakan ternak sehat.'
@@ -244,7 +266,7 @@
         originalPrice: 15000,
         discount: '33%',
         rating: 4.8,
-        reviews: '120 terjual',
+        reviews: '120 ulasan',
         sold: '120 terjual',
         stock: 50,
         weightKg: 2.0,
@@ -252,6 +274,7 @@
         partner: 'Rumah Kompos Cicendo',
         location: 'Cicendo, Bandung',
         deadline: 'Siap Pakai',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=80',
         description:
           'Kompos matang hasil fermentasi limbah makanan basah dari restoran dan pasar di Bandung. Kaya unsur hara makro dan mikro.'
@@ -265,7 +288,7 @@
         originalPrice: 20000,
         discount: '25%',
         rating: 4.7,
-        reviews: '95 terjual',
+        reviews: '95 ulasan',
         sold: '95 terjual',
         stock: 30,
         weightKg: 1.0,
@@ -273,6 +296,7 @@
         partner: 'EcoBio Bandung',
         location: 'Cibiru, Bandung',
         deadline: 'Tahan 12 Bulan',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=600&q=80',
         description:
           'Pupuk Organik Cair (POC) 1 Liter dari ekstraksi limbah sayur dan buah basah. Mempercepat pertumbuhan daun dan akar tanaman hias maupun sayur.'
@@ -286,7 +310,7 @@
         originalPrice: 16000,
         discount: '25%',
         rating: 4.9,
-        reviews: '140 terjual',
+        reviews: '140 ulasan',
         sold: '140 terjual',
         stock: 45,
         weightKg: 3.0,
@@ -294,6 +318,7 @@
         partner: 'Taman Sirkular Dago',
         location: 'Dago, Bandung',
         deadline: 'Siap Pakai',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=600&q=80',
         description:
           'Media tanam humus subur campuran kompos sisa makanan basah dan sekam bakar, gembur dan siap langsung untuk pot atau pekarangan.'
@@ -315,6 +340,7 @@
         partner: 'Komunitas Hijau UIN',
         location: 'Cibiru, Bandung',
         deadline: 'Siap Pakai',
+        status: 'Tayang',
         image: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=600&q=80',
         description:
           'Kompos organik kemasan praktis 1.5 kg dari pelapukan daun dan sisa bahan nabati kampus. Sangat baik untuk memperbaiki struktur tanah.'
@@ -361,7 +387,7 @@
         id: 'donasi-5',
         title: 'Paket Berbagi 5 Porsi',
         price: 75000,
-        desc: 'Untuk keluarga prasejahtera & asnaf',
+        desc: 'Untuk keluarga prasejahtera',
         portions: 5,
         image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80'
       },
@@ -375,8 +401,130 @@
       }
     ];
 
+    const JUMAT_FOOD_PACKAGES = [
+      {
+        id: 'jb-nasi-1',
+        title: 'Paket Nasi Berkah (1 Porsi)',
+        price: 15000,
+        portions: 1,
+        desc: 'Nasi hangat & lauk bergizi siap salur',
+        image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'jb-sembako-50',
+        title: 'Paket Sembako Berkah',
+        price: 50000,
+        portions: 4,
+        desc: 'Beras, minyak & bahan pangan pokok keluarga',
+        image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80'
+      }
+    ];
+
+    const OFFICIAL_BANKS = [
+      {
+        id: 'bsi',
+        badge: 'BSI',
+        badgeBg: 'bg-teal-50 text-teal-800 border-teal-200',
+        name: 'BSI Maslahat',
+        account: '7112-2345-67',
+        purpose: 'Penyaluran Beras & Makanan Jumat Berkah'
+      },
+      {
+        id: 'lazismu',
+        badge: 'LAZISMU',
+        badgeBg: 'bg-orange-50 text-orange-700 border-orange-200',
+        name: 'Lazismu / BAZNAS',
+        account: '101-0089-888',
+        purpose: 'Donasi Operasional Dapur Sosial'
+      },
+      {
+        id: 'mandiri',
+        badge: 'mandiri',
+        badgeBg: 'bg-blue-50 text-blue-900 border-blue-200',
+        name: 'Mandiri Berbagi',
+        account: '131-00-2024-1234',
+        purpose: 'Makanan untuk Panti & Dhuafa'
+      }
+    ];
+
+    const MITRA_PARTNERS = [
+      {
+        id: 'warung-berkah',
+        name: 'Warung Berkah',
+        badge: 'WB',
+        bg: 'bg-amber-100 text-amber-800',
+        portions: '520 porsi'
+      },
+      {
+        id: 'roti-sore',
+        name: 'Roti Sore Bandung',
+        badge: 'RS',
+        bg: 'bg-orange-100 text-orange-800',
+        portions: '410 porsi'
+      },
+      {
+        id: 'ibu-asih',
+        name: 'Katering Ibu Asih',
+        badge: 'IA',
+        bg: 'bg-emerald-100 text-emerald-800',
+        portions: '320 porsi'
+      },
+      {
+        id: 'dapur-sehat',
+        name: 'Dapur Sehat Dago',
+        badge: 'DS',
+        bg: 'bg-blue-100 text-blue-800',
+        portions: '280 porsi'
+      }
+    ];
+
+    const INITIAL_CURATION_ITEMS = [
+      {
+        id: 'cur-1',
+        name: 'Croissant Box Sore (8 pcs)',
+        category: 'Makanan Surplus',
+        submittedAt: '10 Des 2026, 13:15 WIB',
+        status: 'Menunggu Verifikasi Kelayakan',
+        note: 'Kemasan food-grade tersegel, batas konsumsi hari ini 21:00 WIB'
+      }
+    ];
+
+    const INITIAL_BUYER_CHATS = [
+      {
+        id: 'chat-1',
+        buyer: 'Nadia Azkia',
+        unread: 1,
+        lastMessage: 'Kak, Paket Roti Sore apakah bisa diambil jam 17:30 WIB?',
+        time: '14:02',
+        messages: [
+          { from: 'buyer', text: 'Halo Toko Roti Sedap! Paket Roti Sore masih tersedia?', time: '13:58' },
+          { from: 'seller', text: 'Halo Nadia! Masih tersedia 12 box, siap diambil sore ini.', time: '14:00' },
+          { from: 'buyer', text: 'Kak, Paket Roti Sore apakah bisa diambil jam 17:30 WIB?', time: '14:02' }
+        ]
+      }
+    ];
+
+    const INITIAL_ACTIVE_ORDERS = [
+      {
+        id: '#FL-20261210-1081',
+        customer: 'Viya Rahmawati',
+        item: 'Paket Roti Sore x2',
+        total: 30000,
+        method: 'Ambil di Lokasi',
+        status: 'Perlu Siap'
+      },
+      {
+        id: '#FL-20261210-1082',
+        customer: 'Raka Pratama',
+        item: 'Nasi Ayam Sehat x1',
+        total: 14000,
+        method: 'Kurir Instan',
+        status: 'Diproses'
+      }
+    ];
+
     const formatRupiah = (number) => {
-      return 'Rp' + number.toLocaleString('id-ID');
+      return 'Rp' + Number(number || 0).toLocaleString('id-ID');
     };
 
     // --- KOMPONEN LOGO FOODLOOP ---
@@ -437,12 +585,77 @@
     );
 
     function App() {
-      // Navigation & Screen State
+      // Navigation & Screen State + Android Back Button History API
       const [screen, setScreen] = useState('splash');
+      const isPopStateRef = useRef(false);
+
+      const navigateTo = (nextScreen, replace = false) => {
+        setScreen((prev) => {
+          if (prev === nextScreen) return prev;
+          if (!isPopStateRef.current) {
+            try {
+              if (replace) {
+                window.history.replaceState({ screen: nextScreen }, '', `#${nextScreen}`);
+              } else {
+                window.history.pushState({ screen: nextScreen }, '', `#${nextScreen}`);
+              }
+            } catch (err) {
+              // Abaikan jika history dibatasi lingkungan sandbox
+            }
+          }
+          return nextScreen;
+        });
+      };
+
+      useEffect(() => {
+        try {
+          const initialHash = window.location.hash ? window.location.hash.replace('#', '') : 'splash';
+          window.history.replaceState({ screen: initialHash }, '', `#${initialHash}`);
+        } catch (err) {}
+
+        const handlePopState = (event) => {
+          isPopStateRef.current = true;
+          const targetScreen = event.state && event.state.screen ? event.state.screen : 'home';
+          setScreen(targetScreen);
+          setTimeout(() => {
+            isPopStateRef.current = false;
+          }, 0);
+        };
+
+        window.addEventListener('popstate', handlePopState);
+        return () => window.removeEventListener('popstate', handlePopState);
+      }, []);
+
+      // Role & Account State
       const [role, setRole] = useState('konsumen'); // 'konsumen' | 'mitra'
       const [showPassword, setShowPassword] = useState(false);
       const [userName, setUserName] = useState('Viya');
       const [userEmail, setUserEmail] = useState('viya@gmail.com');
+
+      // Registrasi & Profil Mitra Lengkap State (Mockup 3)
+      const [mitraPicName, setMitraPicName] = useState('');
+      const [mitraEmail, setMitraEmail] = useState('');
+      const [mitraPhone, setMitraPhone] = useState('');
+      const [mitraDomicile, setMitraDomicile] = useState('');
+      const [mitraStoreName, setMitraStoreName] = useState('Toko Roti Sedap');
+      const [mitraCategory, setMitraCategory] = useState('Restoran / UMKM / Peternak');
+      const [mitraNib, setMitraNib] = useState('');
+      const [mitraDocName, setMitraDocName] = useState('');
+      const [mitraStoreAddress, setMitraStoreAddress] = useState('Jl. Melati No. 18, Cicendo, Bandung');
+      const [mitraStorePhone, setMitraStorePhone] = useState('0812-2200-8899');
+      const [mitraIsOpen, setMitraIsOpen] = useState(true);
+      const [mitraSchedule, setMitraSchedule] = useState('Senin - Minggu • 08:00 - 21:00 WIB');
+      const [mitraPromoActive, setMitraPromoActive] = useState(true);
+      const [mitraBalance, setMitraBalance] = useState(1480000);
+
+      // Seller Dashboard Sub-views & Tabs (Mockup 4)
+      const [sellerSubTab, setSellerSubTab] = useState('ringkasan'); // 'ringkasan' | 'pesanan' | 'produk'
+      const [sellerView, setSellerView] = useState('dashboard'); // 'dashboard' | 'products' | 'addProduct' | 'curation' | 'balance' | 'promo' | 'chat' | 'orders' | 'schedule'
+      const [curationItems, setCurationItems] = useState(INITIAL_CURATION_ITEMS);
+      const [buyerChats, setBuyerChats] = useState(INITIAL_BUYER_CHATS);
+      const [activeChatId, setActiveChatId] = useState('chat-1');
+      const [chatReplyText, setChatReplyText] = useState('');
+      const [activeOrders, setActiveOrders] = useState(INITIAL_ACTIVE_ORDERS);
 
       // Marketplace & Cart States
       const [products, setProducts] = useState(INITIAL_PRODUCTS);
@@ -473,15 +686,25 @@
         points: 340
       });
 
-      // Jumat Berkah State
+      // Jumat Berkah State (Mockup 1 & Mockup 2)
+      const [jumatAudienceTab, setJumatAudienceTab] = useState('konsumen'); // 'konsumen' | 'mitra'
+      const [jumatLiked, setJumatLiked] = useState(false);
+      const [infaqNominal, setInfaqNominal] = useState(50000);
+      const [customInfaqInput, setCustomInfaqInput] = useState('50.000');
+      const [hideDonorName, setHideDonorName] = useState(true);
+      const [showAllBanks, setShowAllBanks] = useState(false);
+      const [showDocumentationModal, setShowDocumentationModal] = useState(false);
+      const [showTransparencyModal, setShowTransparencyModal] = useState(false);
       const [jumatStats, setJumatStats] = useState({
         portions: 1420,
         target: 2000,
         totalMoney: 28.4,
-        partners: 28
+        partners: 28,
+        weeklyPortionsBanner: 2450,
+        collectedFunds: 42850000
       });
 
-      // Partner Mode (Mitra) Form State
+      // Partner Mode (Mitra) Add Surplus Form State
       const [newSurplusName, setNewSurplusName] = useState('');
       const [newSurplusCategory, setNewSurplusCategory] = useState('makanan');
       const [newSurplusPrice, setNewSurplusPrice] = useState('');
@@ -498,7 +721,7 @@
       useEffect(() => {
         if (screen === 'splash') {
           const timer = setTimeout(() => {
-            setScreen('onboarding');
+            navigateTo('onboarding', true);
           }, 2200);
           return () => clearTimeout(timer);
         }
@@ -546,13 +769,14 @@
           points: prev.points + bonusPoints
         }));
 
-        setScreen('txSuccess');
+        navigateTo('txSuccess');
       };
 
       const handleAddPartnerProduct = (e) => {
         e.preventDefault();
         if (!newSurplusName || !newSurplusPrice) return;
         const priceNum = parseInt(newSurplusPrice, 10) || 15000;
+        const stockNum = parseInt(newSurplusStock, 10) || 10;
         const catLabelMap = {
           makanan: 'Makanan Surplus',
           pakan: 'Pakan Ternak & Limbah',
@@ -569,12 +793,13 @@
           rating: 5.0,
           reviews: 'Baru',
           sold: '0 terjual',
-          stock: parseInt(newSurplusStock, 10) || 10,
+          stock: stockNum,
           weightKg: 0.8,
           co2Saved: 1.9,
-          partner: 'Mitra Foodloop Bandung',
+          partner: mitraStoreName || 'Toko Roti Sedap',
           location: 'Bandung',
           deadline: 'Hari ini, 21:00 WIB',
+          status: 'Perlu Kurasi',
           image:
             newSurplusCategory === 'makanan'
               ? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80'
@@ -584,9 +809,99 @@
           description: 'Produk terverifikasi standar kelayakan pangan & sirkular FOODLOOP.'
         };
         setProducts([newItem, ...products]);
+        setCurationItems((prev) => [
+          {
+            id: `cur-${Date.now()}`,
+            name: `${newSurplusName} (${stockNum} pcs)`,
+            category: catLabelMap[newSurplusCategory],
+            submittedAt: 'Baru saja',
+            status: 'Menunggu Verifikasi Kelayakan',
+            note: 'Diajukan melalui portal penjual FOODLOOP'
+          },
+          ...prev
+        ]);
         setNewSurplusName('');
         setNewSurplusPrice('');
-        triggerToast('Produk berhasil didaftarkan & lolos cek kelayakan!');
+        setSellerView('dashboard');
+        triggerToast('Produk ditambahkan & masuk antrean Tahap Kurasi!');
+      };
+
+      const handleDonatePortion = (portions, price, label) => {
+        setJumatStats((prev) => ({
+          ...prev,
+          portions: prev.portions + portions,
+          weeklyPortionsBanner: prev.weeklyPortionsBanner + portions,
+          collectedFunds: prev.collectedFunds + price
+        }));
+        setImpactStats((prev) => ({
+          ...prev,
+          sharedCount: prev.sharedCount + portions,
+          foodKg: Number((prev.foodKg + portions * 0.4).toFixed(1)),
+          co2Kg: Number((prev.co2Kg + portions * 0.9).toFixed(1)),
+          points: prev.points + portions * 15
+        }));
+        triggerToast(`Terima kasih! Donasi ${label} berhasil dicatat.`);
+      };
+
+      const handleInfaqSubmit = () => {
+        const parsedCustom = parseInt(String(customInfaqInput).replace(/\D/g, ''), 10);
+        const amount = infaqNominal || parsedCustom || 50000;
+        const estimatedPortions = Math.max(1, Math.round(amount / 15000));
+        setJumatStats((prev) => ({
+          ...prev,
+          portions: prev.portions + estimatedPortions,
+          weeklyPortionsBanner: prev.weeklyPortionsBanner + estimatedPortions,
+          collectedFunds: prev.collectedFunds + amount
+        }));
+        setImpactStats((prev) => ({
+          ...prev,
+          sharedCount: prev.sharedCount + estimatedPortions,
+          points: prev.points + estimatedPortions * 10
+        }));
+        triggerToast(
+          `Alhamdulillah! Infak ${formatRupiah(amount)} (${hideDonorName ? 'Hamba Allah' : userName}) tersalurkan.`
+        );
+      };
+
+      const copyAccountNumber = (account, bankName) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(account).catch(() => {});
+        }
+        triggerToast(`No. Rek ${bankName} (${account}) disalin!`);
+      };
+
+      const advanceOrderStatus = (orderId) => {
+        const flow = ['Perlu Siap', 'Diproses', 'Siap Ambil', 'Selesai'];
+        setActiveOrders((prev) =>
+          prev.map((ord) => {
+            if (ord.id !== orderId) return ord;
+            const idx = flow.indexOf(ord.status);
+            const nextStatus = flow[Math.min(flow.length - 1, idx + 1)];
+            return { ...ord, status: nextStatus };
+          })
+        );
+        triggerToast('Status pesanan diperbarui!');
+      };
+
+      const sendSellerReply = (e) => {
+        e.preventDefault();
+        if (!chatReplyText.trim()) return;
+        const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setBuyerChats((prev) =>
+          prev.map((c) =>
+            c.id === activeChatId
+              ? {
+                  ...c,
+                  unread: 0,
+                  lastMessage: chatReplyText.trim(),
+                  time: nowTime,
+                  messages: [...c.messages, { from: 'seller', text: chatReplyText.trim(), time: nowTime }]
+                }
+              : c
+          )
+        );
+        setChatReplyText('');
+        triggerToast('Balasan terkirim ke pembeli');
       };
 
       // Filtered Marketplace Products
@@ -598,13 +913,16 @@
         return matchesTab && matchesSearch;
       });
 
-      // Bottom Navigation Component
+      const unreadChatCount = buyerChats.reduce((sum, c) => sum + (c.unread || 0), 0);
+
+      // Bottom Navigation Component (Konsumen)
       const BottomNav = ({ active }) => (
-        <div className="shrink-0 w-full bg-white border-t border-slate-200 px-3 py-2.5 flex items-center justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+        <div className="shrink-0 w-full bg-white border-t border-slate-200 px-2 sm:px-6 pt-2 pb-[max(10px,var(--safe-bottom))] flex items-center justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
           <button
-            onClick={() => setScreen('home')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition ${
-              active === 'home' ? 'text-[#0F3566] font-bold' : 'text-slate-400 hover:text-slate-600'
+            type="button"
+            onClick={() => navigateTo('home')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'home' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <Icon name="Home" size={20} strokeWidth={active === 'home' ? 2.5 : 1.8} />
@@ -612,9 +930,13 @@
           </button>
 
           <button
-            onClick={() => setScreen('marketplace')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition ${
-              active === 'marketplace' ? 'text-[#0F3566] font-bold' : 'text-slate-400 hover:text-slate-600'
+            type="button"
+            onClick={() => {
+              setMarketTab('semua');
+              navigateTo('marketplace');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'marketplace' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <Icon name="Store" size={20} strokeWidth={active === 'marketplace' ? 2.5 : 1.8} />
@@ -622,9 +944,24 @@
           </button>
 
           <button
-            onClick={() => setScreen('cart')}
-            className={`relative flex flex-col items-center gap-0.5 text-[11px] font-medium transition ${
-              active === 'cart' ? 'text-[#0F3566] font-bold' : 'text-slate-400 hover:text-slate-600'
+            type="button"
+            onClick={() => {
+              setMarketTab('kompos');
+              navigateTo('marketplace');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'kompos' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Icon name="Sprout" size={20} strokeWidth={active === 'kompos' ? 2.5 : 1.8} />
+            <span>Kompos</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('cart')}
+            className={`relative flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'cart' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <div className="relative">
@@ -639,22 +976,88 @@
           </button>
 
           <button
-            onClick={() => setScreen('impact')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition ${
-              active === 'impact' ? 'text-[#0F3566] font-bold' : 'text-slate-400 hover:text-slate-600'
+            type="button"
+            onClick={() => navigateTo('impact')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'impact' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            <Icon name="Sprout" size={20} strokeWidth={active === 'impact' ? 2.5 : 1.8} />
+            <Icon name="TrendingUp" size={20} strokeWidth={active === 'impact' ? 2.5 : 1.8} />
             <span>Dampak</span>
           </button>
 
           <button
-            onClick={() => setScreen('profile')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition ${
-              active === 'profile' ? 'text-[#0F3566] font-bold' : 'text-slate-400 hover:text-slate-600'
+            type="button"
+            onClick={() => navigateTo('profile')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'profile' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <Icon name="User" size={20} strokeWidth={active === 'profile' ? 2.5 : 1.8} />
+            <span>Profil</span>
+          </button>
+        </div>
+      );
+
+      // Bottom Navigation Component (Penjual / Mitra Dashboard — Mockup 4)
+      const PartnerBottomNav = ({ active }) => (
+        <div className="shrink-0 w-full bg-white border-t border-slate-200 px-2 sm:px-6 pt-2 pb-[max(10px,var(--safe-bottom))] flex items-center justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+          <button
+            type="button"
+            onClick={() => navigateTo('home')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'beranda' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Icon name="Home" size={20} strokeWidth={active === 'beranda' ? 2.5 : 1.8} />
+            <span>Beranda</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('marketplace')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'belanja' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Icon name="ShoppingBag" size={20} strokeWidth={active === 'belanja' ? 2.5 : 1.8} />
+            <span>Belanja</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSellerView('dashboard');
+              setSellerSubTab('ringkasan');
+              navigateTo('partnerDashboard');
+            }}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-bold transition py-0.5 px-3 rounded-xl ${
+              active === 'produkSaya' ? 'bg-[#0F3566] text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Icon name="Package" size={20} strokeWidth={active === 'produkSaya' ? 2.4 : 1.8} />
+            <span>Produk Saya</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('impact')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'dampak' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Icon name="Globe" size={20} strokeWidth={active === 'dampak' ? 2.5 : 1.8} />
+            <span>Dampak</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('profile')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition py-0.5 px-2 ${
+              active === 'profil' ? 'text-[#0F3566] font-bold' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Icon name="User" size={20} strokeWidth={active === 'profil' ? 2.5 : 1.8} />
             <span>Profil</span>
           </button>
         </div>
@@ -664,7 +1067,7 @@
         <div className="relative w-full h-full min-h-[100dvh] bg-[#F8FAFC] overflow-hidden flex flex-col">
           {/* TOAST NOTIFICATION */}
           {toast && (
-            <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#0F3566] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap animate-bounce">
+            <div className="fixed top-[max(20px,var(--safe-top))] left-1/2 -translate-x-1/2 z-50 bg-[#0F3566] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap animate-bounce">
               <Icon name="CheckCircle2" size={15} className="text-emerald-400" />
               <span>{toast}</span>
             </div>
@@ -673,8 +1076,8 @@
           {/* ==================== 1. SPLASH SCREEN ==================== */}
           {screen === 'splash' && (
             <div
-              onClick={() => setScreen('onboarding')}
-              className="relative flex-1 w-full bg-white flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
+              onClick={() => navigateTo('onboarding')}
+              className="relative flex-1 w-full bg-white flex flex-col items-center justify-center p-6 sm:p-10 safe-top-pad safe-bottom-pad cursor-pointer overflow-hidden"
             >
               <LeafCornerDecor />
               <div className="animate-fade-in scale-110">
@@ -691,19 +1094,20 @@
 
           {/* ==================== 2. ONBOARDING ==================== */}
           {screen === 'onboarding' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 overflow-hidden">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 sm:p-8 safe-top-pad safe-bottom-pad overflow-hidden">
               <LeafCornerDecor />
-              <div className="flex justify-end z-10">
+              <div className="flex justify-end z-10 max-w-2xl w-full mx-auto">
                 <button
-                  onClick={() => setScreen('login')}
+                  type="button"
+                  onClick={() => navigateTo('login')}
                   className="text-xs font-semibold text-slate-500 hover:text-[#0F3566] px-2 py-1"
                 >
                   Lewati
                 </button>
               </div>
 
-              <div className="flex flex-col items-center text-center z-10 my-auto">
-                <div className="w-64 h-64 rounded-3xl bg-gradient-to-b from-blue-50 to-emerald-50 flex items-center justify-center mb-6 p-4 shadow-inner border border-blue-100/60 relative">
+              <div className="flex flex-col items-center text-center z-10 my-auto max-w-xl mx-auto">
+                <div className="w-60 h-60 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-b from-blue-50 to-emerald-50 flex items-center justify-center mb-6 p-4 shadow-inner border border-blue-100/60 relative">
                   <img
                     src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80"
                     alt="Selamatkan Makanan"
@@ -715,14 +1119,13 @@
                   </div>
                 </div>
 
-                <h1 className="text-2xl font-extrabold text-[#0F3566] leading-snug mb-2.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F3566] leading-snug mb-2.5">
                   Selamatkan Makanan,<br />Kurangi Limbah!
                 </h1>
-                <p className="text-sm text-slate-500 max-w-[300px] leading-relaxed">
+                <p className="text-sm text-slate-500 max-w-sm leading-relaxed">
                   Bergabunglah bersama Foodloop untuk masa depan yang lebih hijau dan berkelanjutan.
                 </p>
 
-                {/* Pagination dots */}
                 <div className="flex items-center gap-1.5 mt-6">
                   <span className="w-6 h-2 rounded-full bg-[#0F3566]" />
                   <span className="w-2 h-2 rounded-full bg-slate-200" />
@@ -730,20 +1133,23 @@
                 </div>
               </div>
 
-              <button
-                onClick={() => setScreen('login')}
-                className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition z-10"
-              >
-                Lanjut
-              </button>
+              <div className="max-w-md w-full mx-auto z-10">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('login')}
+                  className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition"
+                >
+                  Lanjut
+                </button>
+              </div>
             </div>
           )}
 
           {/* ==================== 3. MASUK (LOGIN) ==================== */}
           {screen === 'login' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 overflow-y-auto">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 sm:p-8 safe-top-pad safe-bottom-pad overflow-y-auto">
               <LeafCornerDecor />
-              <div className="mt-2 z-10 max-w-md w-full mx-auto">
+              <div className="mt-2 z-10 max-w-lg w-full mx-auto">
                 <FoodloopLogo size="md" showTagline={true} />
 
                 {/* Toggle Konsumen / Mitra */}
@@ -760,7 +1166,10 @@
                   </button>
                   <button
                     type="button"
-                    onClick={() => setRole('mitra')}
+                    onClick={() => {
+                      setRole('mitra');
+                      navigateTo('mitraRegister');
+                    }}
                     className={`py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                       role === 'mitra' ? 'bg-[#0F3566] text-white shadow-sm' : 'text-slate-600'
                     }`}
@@ -781,9 +1190,10 @@
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (role === 'mitra') {
-                      setScreen('partnerDashboard');
+                      setSellerView('dashboard');
+                      navigateTo('partnerDashboard');
                     } else {
-                      setScreen('home');
+                      navigateTo('home');
                     }
                   }}
                   className="space-y-3"
@@ -792,7 +1202,7 @@
                     <Icon name="Mail" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
-                      defaultValue="viya@gmail.com"
+                      defaultValue={userEmail}
                       placeholder="Email atau Nomor HP"
                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566] bg-white"
                     />
@@ -815,10 +1225,17 @@
                     </button>
                   </div>
 
-                  <div className="flex justify-end">
+                  <div className="flex justify-between items-center">
                     <button
                       type="button"
-                      onClick={() => setScreen('forgot')}
+                      onClick={() => navigateTo('mitraRegister')}
+                      className="text-[11px] font-bold text-emerald-700 hover:underline"
+                    >
+                      Registrasi Mitra / Usaha
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('forgot')}
                       className="text-[11px] font-bold text-[#0F3566] hover:underline"
                     >
                       Lupa Password?
@@ -842,13 +1259,15 @@
 
                   <div className="flex justify-center gap-4 mt-2">
                     <button
-                      onClick={() => setScreen('home')}
+                      type="button"
+                      onClick={() => navigateTo('home')}
                       className="w-11 h-11 rounded-full border border-slate-200 flex items-center justify-center hover:bg-slate-50 shadow-sm font-bold text-sm text-red-500"
                     >
                       G
                     </button>
                     <button
-                      onClick={() => setScreen('home')}
+                      type="button"
+                      onClick={() => navigateTo('home')}
                       className="w-11 h-11 rounded-full border border-slate-200 flex items-center justify-center hover:bg-slate-50 shadow-sm font-bold text-sm text-slate-900"
                     >
                       
@@ -859,20 +1278,251 @@
 
               <p className="text-center text-xs text-slate-600 mt-4 z-10">
                 Belum punya akun?{' '}
-                <button onClick={() => setScreen('register')} className="font-bold text-[#0F3566] hover:underline">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('register')}
+                  className="font-bold text-[#0F3566] hover:underline"
+                >
                   Daftar di sini
                 </button>
               </p>
             </div>
           )}
 
-          {/* ==================== 4. DAFTAR AKUN ==================== */}
+          {/* ==================== REGISTRASI & LOGIN MITRA (MOCKUP 3) ==================== */}
+          {screen === 'mitraRegister' && (
+            <div className="relative flex-1 w-full bg-white flex flex-col overflow-hidden">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('login')}
+                  className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
+                >
+                  <Icon name="ChevronLeft" size={22} />
+                </button>
+                <div className="flex items-center gap-2">
+                  <FoodloopLogo size="sm" showTagline={false} />
+                </div>
+                <div className="w-9" />
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 space-y-4 max-w-3xl w-full mx-auto safe-bottom-pad">
+                {/* Toggle Konsumen / Mitra */}
+                <div className="bg-slate-100 p-1 rounded-full grid grid-cols-2 border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole('konsumen');
+                      navigateTo('login');
+                    }}
+                    className="py-2 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+                  >
+                    Konsumen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole('mitra')}
+                    className="py-2 rounded-full text-xs font-bold bg-[#0F3566] text-white shadow-sm transition"
+                  >
+                    Mitra
+                  </button>
+                </div>
+
+                <div>
+                  <h1 className="text-lg font-extrabold text-slate-900">Data Mitra & Usaha</h1>
+                  <p className="text-xs text-slate-500 mt-0.5">Lengkapi profil & legalitas mitra Foodloop</p>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (mitraPicName.trim()) setUserName(mitraPicName.trim().split(' ')[0]);
+                    if (mitraEmail.trim()) setUserEmail(mitraEmail.trim());
+                    setRole('mitra');
+                    setSellerView('dashboard');
+                    triggerToast(`Selamat datang Mitra ${mitraStoreName || 'Foodloop'}!`);
+                    navigateTo('partnerDashboard');
+                  }}
+                  className="space-y-3.5"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Nama Penanggung Jawab</label>
+                      <div className="relative">
+                        <Icon name="User" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          value={mitraPicName}
+                          onChange={(e) => setMitraPicName(e.target.value)}
+                          placeholder="Nama Lengkap PIC"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Email Aktif</label>
+                      <div className="relative">
+                        <Icon name="Mail" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="email"
+                          value={mitraEmail}
+                          onChange={(e) => setMitraEmail(e.target.value)}
+                          placeholder="email@contoh.com"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Nomor Telepon PIC</label>
+                      <div className="relative">
+                        <Icon name="Phone" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="tel"
+                          value={mitraPhone}
+                          onChange={(e) => setMitraPhone(e.target.value)}
+                          placeholder="0812xxxxxxx"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Alamat Domisili</label>
+                      <div className="relative">
+                        <Icon name="MapPin" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          value={mitraDomicile}
+                          onChange={(e) => setMitraDomicile(e.target.value)}
+                          placeholder="Alamat tempat tinggal"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Nama Usaha / Toko</label>
+                      <div className="relative">
+                        <Icon name="Store" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          value={mitraStoreName}
+                          onChange={(e) => setMitraStoreName(e.target.value)}
+                          placeholder="Nama Toko / Usaha"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Kategori Mitra</label>
+                      <select
+                        value={mitraCategory}
+                        onChange={(e) => setMitraCategory(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-800 font-medium focus:outline-none focus:border-[#0F3566]"
+                      >
+                        <option value="Restoran / UMKM / Peternak">Restoran / UMKM / Peternak</option>
+                        <option value="Bakery & Kafe">Bakery & Kafe</option>
+                        <option value="Peternak & Pengolah Kompos">Peternak & Pengolah Kompos</option>
+                        <option value="Katering & Dapur Sosial">Katering & Dapur Sosial</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Nomor Induk Berusaha (NIB)</label>
+                      <input
+                        type="text"
+                        maxLength={16}
+                        value={mitraNib}
+                        onChange={(e) => setMitraNib(e.target.value)}
+                        placeholder="Masukkan 13 digit NIB"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Dokumen Izin Usaha</label>
+                      <label className="w-full px-3.5 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-blue-50/40 cursor-pointer flex items-center gap-2.5 transition">
+                        <Icon name="FileText" size={18} className="text-slate-500 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-xs font-semibold text-slate-700 truncate">
+                            {mitraDocName || 'Unggah SIUP / NIB / Sertifikat Halal'}
+                          </span>
+                          <span className="block text-[10px] text-slate-400">Format PDF, JPG (Maks. 5MB)</span>
+                        </div>
+                        <input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={(e) => {
+                            const f = e.target.files && e.target.files[0];
+                            if (f) {
+                              setMitraDocName(f.name);
+                              triggerToast(`Dokumen ${f.name} terpilih`);
+                            }
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Alamat Lengkap Usaha</label>
+                      <input
+                        type="text"
+                        value={mitraStoreAddress}
+                        onChange={(e) => setMitraStoreAddress(e.target.value)}
+                        placeholder="Alamat operasional usaha"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">Nomor Telepon Usaha</label>
+                      <input
+                        type="tel"
+                        value={mitraStorePhone}
+                        onChange={(e) => setMitraStorePhone(e.target.value)}
+                        placeholder="Nomor telepon operasional"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-sm shadow-md transition mt-2"
+                  >
+                    Daftar & Masuk sebagai Mitra
+                  </button>
+                </form>
+
+                <p className="text-center text-xs text-slate-600 pt-1 pb-3">
+                  Sudah punya akun Mitra?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSellerView('dashboard');
+                      navigateTo('partnerDashboard');
+                    }}
+                    className="font-bold text-[#0F3566] hover:underline"
+                  >
+                    Masuk
+                  </button>
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 4. DAFTAR AKUN KONSUMEN ==================== */}
           {screen === 'register' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 overflow-y-auto">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 sm:p-8 safe-top-pad safe-bottom-pad overflow-y-auto">
               <LeafCornerDecor />
               <div className="z-10 max-w-md w-full mx-auto">
                 <button
-                  onClick={() => setScreen('login')}
+                  type="button"
+                  onClick={() => navigateTo('login')}
                   className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 mb-2"
                 >
                   <Icon name="ChevronLeft" size={18} />
@@ -889,7 +1539,7 @@
                   onSubmit={(e) => {
                     e.preventDefault();
                     triggerToast('Pendaftaran berhasil! Selamat datang di Foodloop.');
-                    setScreen('home');
+                    navigateTo('home');
                   }}
                   className="space-y-3.5"
                 >
@@ -953,7 +1603,7 @@
 
               <p className="text-center text-xs text-slate-600 mt-4 z-10">
                 Sudah punya akun?{' '}
-                <button onClick={() => setScreen('login')} className="font-bold text-[#0F3566] hover:underline">
+                <button type="button" onClick={() => navigateTo('login')} className="font-bold text-[#0F3566] hover:underline">
                   Masuk
                 </button>
               </p>
@@ -962,7 +1612,7 @@
 
           {/* ==================== 5. LUPA PASSWORD ==================== */}
           {screen === 'forgot' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-center p-6">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-center p-6 safe-top-pad safe-bottom-pad">
               <LeafCornerDecor />
               <div className="bg-white rounded-3xl p-6 shadow-lg border border-slate-100 z-10 text-center max-w-md w-full mx-auto">
                 <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0F3566] flex items-center justify-center mx-auto mb-4">
@@ -977,7 +1627,7 @@
                   onSubmit={(e) => {
                     e.preventDefault();
                     triggerToast('Link reset password telah dikirim ke email Anda!');
-                    setScreen('login');
+                    navigateTo('login');
                   }}
                   className="mt-5 space-y-4"
                 >
@@ -999,7 +1649,8 @@
                 </form>
 
                 <button
-                  onClick={() => setScreen('login')}
+                  type="button"
+                  onClick={() => navigateTo('login')}
                   className="mt-4 text-xs font-bold text-[#0F3566] hover:underline"
                 >
                   Kembali ke Login
@@ -1011,24 +1662,26 @@
           {/* ==================== 6. BERANDA (HOME) ==================== */}
           {screen === 'home' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="flex-1 overflow-y-auto px-5 pt-4 pb-6 space-y-5">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-8 pt-[max(16px,var(--safe-top))] pb-6 space-y-5 max-w-5xl w-full mx-auto">
                 {/* Header Greeting */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <h1 className="text-xl font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-1.5">
                       Hai, {userName}! <span>👋</span>
                     </h1>
                     <p className="text-xs text-slate-500">Selamat datang di Foodloop!</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => setScreen('impact')}
+                      type="button"
+                      onClick={() => navigateTo('impact')}
                       className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold flex items-center gap-1"
                     >
                       <Icon name="Award" size={13} />
                       <span>{impactStats.points} Poin</span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => triggerToast('Notifikasi: Promo Jumat Berkah & Surplus Roti Sore tersedia!')}
                       className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 relative"
                     >
@@ -1039,17 +1692,18 @@
                 </div>
 
                 {/* Banner Jumat Berkah */}
-                <div className="relative rounded-2xl bg-gradient-to-r from-[#1E5B70] via-[#2B7A78] to-[#3AAFA9] p-4 text-white overflow-hidden shadow-md">
-                  <div className="relative z-10 max-w-[68%]">
+                <div className="relative rounded-2xl bg-gradient-to-r from-[#1E5B70] via-[#2B7A78] to-[#3AAFA9] p-4 sm:p-6 text-white overflow-hidden shadow-md">
+                  <div className="relative z-10 max-w-md">
                     <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full mb-1.5">
                       Program Berbagi Asnaf
                     </span>
-                    <h2 className="text-lg font-extrabold leading-tight">Jumat Berkah</h2>
+                    <h2 className="text-lg sm:text-xl font-extrabold leading-tight">Jumat Berkah</h2>
                     <p className="text-xs text-white/90 mt-1 leading-snug">
                       Berbagi Kebaikan, Bersama Foodloop 🤍
                     </p>
                     <button
-                      onClick={() => setScreen('jumatBerkah')}
+                      type="button"
+                      onClick={() => navigateTo('jumatBerkah')}
                       className="mt-3 px-4 py-1.5 rounded-full bg-white text-[#0F3566] font-bold text-xs shadow hover:bg-blue-50 transition"
                     >
                       Donasi Sekarang
@@ -1068,7 +1722,7 @@
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') setScreen('marketplace');
+                      if (e.key === 'Enter') navigateTo('marketplace');
                     }}
                     placeholder="Cari makanan, pakan ternak, kompos..."
                     className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs shadow-sm focus:outline-none focus:border-[#0F3566]"
@@ -1076,7 +1730,7 @@
                 </div>
 
                 {/* 4 Kategori Utama */}
-                <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="grid grid-cols-4 gap-2 sm:gap-4 text-center">
                   {[
                     { id: 'makanan', label: 'Makanan Surplus', icon: 'Gift', bg: 'bg-blue-50', color: 'text-[#0F3566]' },
                     { id: 'pakan', label: 'Pakan Ternak', icon: 'PawPrint', bg: 'bg-indigo-50', color: 'text-indigo-700' },
@@ -1084,15 +1738,16 @@
                     { id: 'kompos', label: 'Produk Olahan', icon: 'Package', bg: 'bg-teal-50', color: 'text-teal-700' }
                   ].map((cat, idx) => (
                     <button
+                      type="button"
                       key={idx}
                       onClick={() => {
                         setMarketTab(cat.id);
-                        setScreen('marketplace');
+                        navigateTo('marketplace');
                       }}
                       className="flex flex-col items-center gap-1.5 group"
                     >
                       <div
-                        className={`w-14 h-14 rounded-2xl ${cat.bg} ${cat.color} flex items-center justify-center shadow-sm group-hover:scale-105 transition`}
+                        className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${cat.bg} ${cat.color} flex items-center justify-center shadow-sm group-hover:scale-105 transition`}
                       >
                         <Icon name={cat.icon} size={24} />
                       </div>
@@ -1106,9 +1761,10 @@
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-extrabold text-slate-900">Rekomendasi Untukmu</h3>
                     <button
+                      type="button"
                       onClick={() => {
                         setMarketTab('semua');
-                        setScreen('marketplace');
+                        navigateTo('marketplace');
                       }}
                       className="text-xs font-bold text-[#0F3566] flex items-center gap-0.5"
                     >
@@ -1117,19 +1773,19 @@
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
                     {products.slice(0, 4).map((item) => (
                       <div
                         key={item.id}
                         onClick={() => {
                           setSelectedProduct(item);
                           setDetailQty(1);
-                          setScreen('productDetail');
+                          navigateTo('productDetail');
                         }}
                         className="bg-white rounded-2xl p-2.5 border border-slate-100 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between"
                       >
                         <div>
-                          <div className="relative h-28 rounded-xl overflow-hidden mb-2">
+                          <div className="relative h-28 sm:h-32 rounded-xl overflow-hidden mb-2">
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                             <span className="absolute top-1.5 left-1.5 bg-[#0F3566] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
                               -{item.discount}
@@ -1149,6 +1805,7 @@
                             </span>
                           </div>
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               addToCart(item, 1);
@@ -1171,58 +1828,63 @@
           {/* ==================== 7, 8, 9. MARKETPLACE ==================== */}
           {screen === 'marketplace' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 pt-3 pb-3 border-b border-slate-100">
-                <div className="flex items-center justify-between mb-3">
-                  <button
-                    onClick={() => setScreen('home')}
-                    className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
-                  >
-                    <Icon name="ChevronLeft" size={20} />
-                  </button>
-                  <h1 className="text-base font-extrabold text-slate-900">Marketplace</h1>
-                  <button
-                    onClick={() => setScreen('vouchers')}
-                    className="w-8 h-8 rounded-full bg-blue-50 text-[#0F3566] flex items-center justify-center"
-                    title="Voucher & Promo"
-                  >
-                    <Icon name="Ticket" size={17} />
-                  </button>
-                </div>
-
-                <div className="relative mb-3">
-                  <Icon name="Search" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari produk surplus, pakan, kompos..."
-                    className="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F3566]/20"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                  {[
-                    { id: 'semua', label: 'Semua' },
-                    { id: 'makanan', label: 'Makanan' },
-                    { id: 'pakan', label: 'Pakan Ternak' },
-                    { id: 'kompos', label: 'Kompos & Olahan' }
-                  ].map((tab) => (
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100">
+                <div className="max-w-5xl w-full mx-auto">
+                  <div className="flex items-center justify-between mb-3">
                     <button
-                      key={tab.id}
-                      onClick={() => setMarketTab(tab.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
-                        marketTab === tab.id
-                          ? 'bg-[#0F3566] text-white shadow-sm'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
+                      type="button"
+                      onClick={() => navigateTo('home')}
+                      className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                     >
-                      {tab.label}
+                      <Icon name="ChevronLeft" size={20} />
                     </button>
-                  ))}
+                    <h1 className="text-base font-extrabold text-slate-900">Marketplace</h1>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('vouchers')}
+                      className="w-8 h-8 rounded-full bg-blue-50 text-[#0F3566] flex items-center justify-center"
+                      title="Voucher & Promo"
+                    >
+                      <Icon name="Ticket" size={17} />
+                    </button>
+                  </div>
+
+                  <div className="relative mb-3">
+                    <Icon name="Search" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Cari produk surplus, pakan, kompos..."
+                      className="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F3566]/20"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                    {[
+                      { id: 'semua', label: 'Semua' },
+                      { id: 'makanan', label: 'Makanan' },
+                      { id: 'pakan', label: 'Pakan Ternak' },
+                      { id: 'kompos', label: 'Kompos & Olahan' }
+                    ].map((tab) => (
+                      <button
+                        type="button"
+                        key={tab.id}
+                        onClick={() => setMarketTab(tab.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                          marketTab === tab.id
+                            ? 'bg-[#0F3566] text-white shadow-sm'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-8 max-w-5xl w-full mx-auto">
                 {marketTab === 'kompos' && (
                   <h2 className="text-xs font-extrabold text-slate-800 mb-2.5">Kompos & Produk Olahan</h2>
                 )}
@@ -1230,19 +1892,19 @@
                   <h2 className="text-xs font-extrabold text-slate-800 mb-2.5">Pakan Ternak & Sisa Makanan Kering</h2>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
                   {filteredProducts.map((item) => (
                     <div
                       key={item.id}
                       onClick={() => {
                         setSelectedProduct(item);
                         setDetailQty(1);
-                        setScreen('productDetail');
+                        navigateTo('productDetail');
                       }}
                       className="bg-white rounded-2xl p-2.5 border border-slate-100 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative h-28 rounded-xl overflow-hidden mb-2">
+                        <div className="relative h-28 sm:h-32 rounded-xl overflow-hidden mb-2">
                           <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           <span className="absolute bottom-1.5 left-1.5 bg-white/90 backdrop-blur text-[#0F3566] text-[9px] font-bold px-2 py-0.5 rounded-md">
                             {item.weightKg} kg
@@ -1259,6 +1921,7 @@
                       <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-50">
                         <span className="text-xs font-extrabold text-[#0F3566]">{formatRupiah(item.price)}</span>
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             addToCart(item, 1);
@@ -1273,7 +1936,7 @@
                 </div>
               </div>
 
-              <BottomNav active="marketplace" />
+              <BottomNav active={marketTab === 'kompos' ? 'kompos' : 'marketplace'} />
             </div>
           )}
 
@@ -1281,23 +1944,26 @@
           {screen === 'productDetail' && selectedProduct && (
             <div className="flex-1 w-full flex flex-col bg-white overflow-hidden">
               <div className="flex-1 overflow-y-auto">
-                <div className="relative h-64 w-full">
+                <div className="relative h-64 sm:h-72 w-full">
                   <img src={selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-cover" />
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                  <div className="absolute top-[max(16px,var(--safe-top))] left-4 right-4 flex items-center justify-between max-w-4xl mx-auto">
                     <button
-                      onClick={() => setScreen('marketplace')}
+                      type="button"
+                      onClick={() => navigateTo('marketplace')}
                       className="w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-slate-800 shadow"
                     >
                       <Icon name="ChevronLeft" size={20} />
                     </button>
                     <div className="flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() => triggerToast('Tautan produk disalin!')}
                         className="w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-slate-800 shadow"
                       >
                         <Icon name="Share2" size={17} />
                       </button>
                       <button
+                        type="button"
                         onClick={() => triggerToast('Ditambahkan ke favorit!')}
                         className="w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-rose-500 shadow"
                       >
@@ -1307,7 +1973,7 @@
                   </div>
                 </div>
 
-                <div className="relative -mt-5 bg-white rounded-t-3xl p-5 space-y-4 max-w-2xl mx-auto w-full">
+                <div className="relative -mt-5 bg-white rounded-t-3xl p-5 sm:p-7 space-y-4 max-w-2xl mx-auto w-full">
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="inline-block text-[10px] font-bold bg-blue-50 text-[#0F3566] px-2.5 py-0.5 rounded-full mb-1">
@@ -1372,6 +2038,7 @@
                   <div className="flex items-center gap-3 pt-2">
                     <div className="flex items-center border border-slate-200 rounded-full px-3 py-2 gap-4">
                       <button
+                        type="button"
                         onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
                         className="text-slate-600 hover:text-[#0F3566]"
                       >
@@ -1379,6 +2046,7 @@
                       </button>
                       <span className="text-sm font-extrabold text-slate-900 w-4 text-center">{detailQty}</span>
                       <button
+                        type="button"
                         onClick={() => setDetailQty(Math.min(selectedProduct.stock, detailQty + 1))}
                         className="text-slate-600 hover:text-[#0F3566]"
                       >
@@ -1387,9 +2055,10 @@
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => {
                         addToCart(selectedProduct, detailQty);
-                        setScreen('cart');
+                        navigateTo('cart');
                       }}
                       className="flex-1 py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg"
                     >
@@ -1407,9 +2076,10 @@
           {/* ==================== 11. VOUCHER & PROMO ==================== */}
           {screen === 'vouchers' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center gap-3">
                 <button
-                  onClick={() => setScreen('cart')}
+                  type="button"
+                  onClick={() => navigateTo('cart')}
                   className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                 >
                   <Icon name="ChevronLeft" size={20} />
@@ -1417,7 +2087,7 @@
                 <h1 className="text-base font-extrabold text-slate-900">Voucher & Promo</h1>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full">
                 <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
                   <label className="block text-xs font-extrabold text-slate-800 mb-2">Aktivasi Promo</label>
                   <div className="flex gap-2">
@@ -1429,11 +2099,12 @@
                       className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566]"
                     />
                     <button
+                      type="button"
                       onClick={() => {
                         const found = VOUCHERS.find((v) => v.id === promoCodeInput) || VOUCHERS[0];
                         setAppliedVoucher(found);
                         triggerToast(`Voucher ${found.label} digunakan!`);
-                        setScreen('cart');
+                        navigateTo('cart');
                       }}
                       className="px-4 py-2 rounded-xl bg-[#0F3566] text-white text-xs font-bold"
                     >
@@ -1455,10 +2126,11 @@
                           <p className="text-[11px] text-slate-500 mt-0.5">{v.subtitle}</p>
                         </div>
                         <button
+                          type="button"
                           onClick={() => {
                             setAppliedVoucher(v);
                             triggerToast(`Voucher ${v.title} dipasang!`);
-                            setScreen('cart');
+                            navigateTo('cart');
                           }}
                           className="px-4 py-2 rounded-xl bg-[#0F3566] hover:bg-blue-900 text-white text-xs font-bold shrink-0"
                         >
@@ -1487,9 +2159,10 @@
           {/* ==================== 12. KERANJANG (CART) ==================== */}
           {screen === 'cart' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center gap-3">
                 <button
-                  onClick={() => setScreen('marketplace')}
+                  type="button"
+                  onClick={() => navigateTo('marketplace')}
                   className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                 >
                   <Icon name="ChevronLeft" size={20} />
@@ -1497,7 +2170,7 @@
                 <h1 className="text-base font-extrabold text-slate-900">Keranjang</h1>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full">
                 {cart.length === 0 ? (
                   <div className="bg-white rounded-3xl p-8 text-center border border-slate-100 mt-6">
                     <Icon name="ShoppingCart" size={44} className="mx-auto text-slate-300 mb-3" />
@@ -1506,7 +2179,8 @@
                       Yuk selamatkan makanan surplus atau belanja produk olahan ramah lingkungan!
                     </p>
                     <button
-                      onClick={() => setScreen('marketplace')}
+                      type="button"
+                      onClick={() => navigateTo('marketplace')}
                       className="px-5 py-2.5 rounded-full bg-[#0F3566] text-white text-xs font-bold"
                     >
                       Jelajahi Marketplace
@@ -1529,6 +2203,7 @@
                             <div className="flex items-start justify-between">
                               <h3 className="text-xs font-extrabold text-slate-900 truncate">{product.name}</h3>
                               <button
+                                type="button"
                                 onClick={() => updateCartQty(product.id, -qty)}
                                 className="text-slate-400 hover:text-rose-500 ml-1"
                               >
@@ -1539,6 +2214,7 @@
 
                             <div className="flex items-center gap-3 mt-2">
                               <button
+                                type="button"
                                 onClick={() => updateCartQty(product.id, -1)}
                                 className="w-6 h-6 rounded-full border border-slate-200 flex items-center justify-center text-slate-600"
                               >
@@ -1546,6 +2222,7 @@
                               </button>
                               <span className="text-xs font-extrabold">{qty}</span>
                               <button
+                                type="button"
                                 onClick={() => updateCartQty(product.id, 1)}
                                 className="w-6 h-6 rounded-full border border-slate-200 flex items-center justify-center text-slate-600"
                               >
@@ -1560,7 +2237,8 @@
                     <div>
                       <h3 className="text-xs font-extrabold text-slate-800 mb-2">Voucher & Promo</h3>
                       <button
-                        onClick={() => setScreen('vouchers')}
+                        type="button"
+                        onClick={() => navigateTo('vouchers')}
                         className="w-full bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between hover:border-[#0F3566] transition"
                       >
                         <div className="flex items-center gap-2.5">
@@ -1598,7 +2276,8 @@
                     </div>
 
                     <button
-                      onClick={() => setScreen('checkout')}
+                      type="button"
+                      onClick={() => navigateTo('checkout')}
                       className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-sm shadow-lg transition"
                     >
                       Checkout
@@ -1614,9 +2293,10 @@
           {/* ==================== 13. CHECKOUT ==================== */}
           {screen === 'checkout' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center gap-3">
                 <button
-                  onClick={() => setScreen('cart')}
+                  type="button"
+                  onClick={() => navigateTo('cart')}
                   className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                 >
                   <Icon name="ChevronLeft" size={20} />
@@ -1624,11 +2304,12 @@
                 <h1 className="text-base font-extrabold text-slate-900">Checkout</h1>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full">
                 <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-extrabold text-slate-900">Alamat Pengiriman</span>
                     <button
+                      type="button"
                       onClick={() => triggerToast('Alamat utama Bandung dipilih')}
                       className="text-xs font-bold text-[#0F3566]"
                     >
@@ -1645,7 +2326,8 @@
                 </div>
 
                 <button
-                  onClick={() => setScreen('vouchers')}
+                  type="button"
+                  onClick={() => navigateTo('vouchers')}
                   className="w-full bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between"
                 >
                   <div className="flex items-center gap-2.5">
@@ -1738,6 +2420,7 @@
                     <span className="text-lg font-extrabold text-[#0F3566]">{formatRupiah(finalTotal)}</span>
                   </div>
                   <button
+                    type="button"
                     onClick={handleCheckoutComplete}
                     className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-sm shadow-lg transition"
                   >
@@ -1752,7 +2435,7 @@
 
           {/* ==================== 17. STATUS TRANSAKSI BERHASIL ==================== */}
           {screen === 'txSuccess' && (
-            <div className="flex-1 w-full bg-white flex flex-col justify-between p-5 overflow-y-auto max-w-2xl mx-auto">
+            <div className="flex-1 w-full bg-white flex flex-col justify-between p-5 sm:p-8 safe-top-pad safe-bottom-pad overflow-y-auto max-w-2xl mx-auto">
               <div className="text-center mt-2">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-teal-500 to-[#0F3566] text-white flex items-center justify-center mx-auto shadow-lg mb-3">
                   <Icon name="Check" size={34} strokeWidth={3} />
@@ -1809,13 +2492,15 @@
 
               <div className="space-y-2.5">
                 <button
-                  onClick={() => setScreen(deliveryMethod === 'pickup' ? 'pickup' : 'deliveryDetail')}
+                  type="button"
+                  onClick={() => navigateTo(deliveryMethod === 'pickup' ? 'pickup' : 'deliveryDetail')}
                   className="w-full py-3 rounded-full bg-[#0F3566] text-white font-bold text-xs shadow-md"
                 >
                   {deliveryMethod === 'pickup' ? 'Lihat Kode QR Ambil di Lokasi' : 'Lacak Pengiriman Kurir'}
                 </button>
                 <button
-                  onClick={() => setScreen('tracking')}
+                  type="button"
+                  onClick={() => navigateTo('tracking')}
                   className="w-full py-2.5 rounded-full border border-[#0F3566] text-[#0F3566] font-bold text-xs"
                 >
                   Status Pelacakan Pesanan
@@ -1827,9 +2512,10 @@
           {/* ==================== 14. AMBIL DI LOKASI (PICKUP QR) ==================== */}
           {screen === 'pickup' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center gap-3">
                 <button
-                  onClick={() => setScreen('txSuccess')}
+                  type="button"
+                  onClick={() => navigateTo('txSuccess')}
                   className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                 >
                   <Icon name="ChevronLeft" size={20} />
@@ -1837,14 +2523,14 @@
                 <h1 className="text-base font-extrabold text-slate-900">Ambil di Lokasi</h1>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full">
                 <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                   <span className="text-[11px] font-bold text-slate-400">Nama Toko</span>
                   <div className="flex items-start gap-2.5 mt-1">
                     <Icon name="Store" size={18} className="text-[#0F3566] shrink-0 mt-0.5" />
                     <div>
-                      <h2 className="text-sm font-extrabold text-slate-900">Toko Roti Sedap</h2>
-                      <p className="text-xs text-slate-500">Jl. Melati No. 18, Bandung (40111) Cicendo, Bandung</p>
+                      <h2 className="text-sm font-extrabold text-slate-900">{mitraStoreName || 'Toko Roti Sedap'}</h2>
+                      <p className="text-xs text-slate-500">{mitraStoreAddress}</p>
                     </div>
                   </div>
                 </div>
@@ -1871,7 +2557,8 @@
                 </div>
 
                 <button
-                  onClick={() => setScreen('home')}
+                  type="button"
+                  onClick={() => navigateTo('home')}
                   className="w-full py-3.5 rounded-full bg-[#0F3566] text-white font-bold text-sm shadow-md"
                 >
                   Kembali ke Beranda
@@ -1885,9 +2572,10 @@
           {/* ==================== 15 & 16. PENGIRIMAN KURIR ==================== */}
           {screen === 'deliveryDetail' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center gap-3">
                 <button
-                  onClick={() => setScreen('txSuccess')}
+                  type="button"
+                  onClick={() => navigateTo('txSuccess')}
                   className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                 >
                   <Icon name="ChevronLeft" size={20} />
@@ -1896,7 +2584,7 @@
               </div>
 
               <div className="flex-1 overflow-y-auto">
-                <div className="relative h-52 bg-slate-200 overflow-hidden border-b border-slate-200">
+                <div className="relative h-52 sm:h-64 bg-slate-200 overflow-hidden border-b border-slate-200">
                   <svg className="w-full h-full" viewBox="0 0 400 220" fill="none" preserveAspectRatio="none">
                     <rect width="400" height="220" fill="#E9EEF5" />
                     <path d="M0 50 L400 90 M0 150 L400 130 M110 0 L90 220 M290 0 L310 220" stroke="#FFFFFF" strokeWidth="10" />
@@ -1913,7 +2601,7 @@
                   </div>
                 </div>
 
-                <div className="p-4 space-y-3 max-w-2xl mx-auto w-full">
+                <div className="p-4 sm:p-6 space-y-3 max-w-2xl mx-auto w-full safe-bottom-pad">
                   <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                     <div className="flex items-center gap-2 text-xs font-extrabold text-[#0F3566] mb-3">
                       <Icon name="Truck" size={16} />
@@ -1932,12 +2620,14 @@
                       </div>
                       <div className="flex items-center gap-2">
                         <button
+                          type="button"
                           onClick={() => triggerToast('Menghubungi kurir Roni...')}
                           className="w-9 h-9 rounded-full bg-blue-50 text-[#0F3566] flex items-center justify-center"
                         >
                           <Icon name="Phone" size={16} />
                         </button>
                         <button
+                          type="button"
                           onClick={() => triggerToast('Membuka chat dengan kurir...')}
                           className="w-9 h-9 rounded-full bg-blue-50 text-[#0F3566] flex items-center justify-center"
                         >
@@ -1959,7 +2649,8 @@
                   </div>
 
                   <button
-                    onClick={() => setScreen('home')}
+                    type="button"
+                    onClick={() => navigateTo('home')}
                     className="w-full py-3 rounded-full bg-[#0F3566] text-white font-bold text-xs shadow"
                   >
                     Kembali ke Beranda
@@ -1972,9 +2663,10 @@
           {/* ==================== 18. PELACAKAN PESANAN ==================== */}
           {screen === 'tracking' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center gap-3">
                 <button
-                  onClick={() => setScreen('txSuccess')}
+                  type="button"
+                  onClick={() => navigateTo('txSuccess')}
                   className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
                 >
                   <Icon name="ChevronLeft" size={20} />
@@ -1982,7 +2674,7 @@
                 <h1 className="text-base font-extrabold text-slate-900">Pelacakan Pesanan</h1>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full safe-bottom-pad">
                 <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-xs space-y-1">
                   <p className="font-extrabold text-slate-900">ID Pesanan: #FL-20261209-0412</p>
                   <p className="text-slate-600">
@@ -2017,7 +2709,8 @@
                 </div>
 
                 <button
-                  onClick={() => setScreen('home')}
+                  type="button"
+                  onClick={() => navigateTo('home')}
                   className="w-full py-3.5 rounded-full bg-[#0F3566] text-white font-bold text-sm shadow-md"
                 >
                   Kembali ke Beranda
@@ -2029,7 +2722,7 @@
           {/* ==================== 19. DAMPAK SAYA (DASHBOARD IMPACT) ==================== */}
           {screen === 'impact' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 pt-[max(16px,var(--safe-top))] space-y-4 max-w-2xl mx-auto w-full">
                 <h1 className="text-lg font-extrabold text-center text-slate-900">Dampak Saya</h1>
 
                 <div className="rounded-3xl bg-gradient-to-br from-[#0F3566] via-[#1B5E7A] to-[#2B8A78] p-5 text-white text-center shadow-lg">
@@ -2098,6 +2791,7 @@
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => triggerToast('Kartu Dampak Lingkungan siap dibagikan ke media sosial!')}
                   className="w-full py-3.5 rounded-full bg-[#0F3566] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2"
                 >
@@ -2110,118 +2804,554 @@
             </div>
           )}
 
-          {/* ==================== 20. JUMAT BERKAH ==================== */}
+          {/* ==================== 20. JUMAT BERKAH (MOCKUP 1 & MOCKUP 2) ==================== */}
           {screen === 'jumatBerkah' && (
-            <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setScreen('home')}
-                    className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
-                  >
-                    <Icon name="ChevronLeft" size={20} />
-                  </button>
-                  <h1 className="text-base font-extrabold text-slate-900">Jumat Berkah</h1>
+            <div className="flex-1 w-full flex flex-col overflow-hidden bg-[#F8FAFC]">
+              {/* Top Header */}
+              <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-2.5 border-b border-slate-100 shrink-0">
+                <div className="max-w-4xl w-full mx-auto">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('home')}
+                        className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800"
+                      >
+                        <Icon name="ArrowLeft" size={20} />
+                      </button>
+                      <h1 className="text-base font-extrabold text-slate-900">Jumat Berkah</h1>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setJumatLiked(!jumatLiked);
+                          triggerToast(!jumatLiked ? 'Ditambahkan ke favorit Jumat Berkah' : 'Dihapus dari favorit');
+                        }}
+                        className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center"
+                        title="Favorit"
+                      >
+                        <Icon
+                          name="Heart"
+                          size={18}
+                          className={jumatLiked ? 'text-rose-500 fill-rose-500' : 'text-slate-700'}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => triggerToast('Notifikasi Jumat Berkah aktif!')}
+                        className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700"
+                        title="Notifikasi"
+                      >
+                        <Icon name="Bell" size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => triggerToast('Tautan program Jumat Berkah disalin!')}
+                        className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700"
+                        title="Bagikan"
+                      >
+                        <Icon name="Share2" size={18} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Segmented Toggle Konsumen / Mitra (Mockup 2) */}
+                  <div className="mt-2.5 bg-slate-100 p-1 rounded-xl grid grid-cols-2 border border-slate-200/70">
+                    <button
+                      type="button"
+                      onClick={() => setJumatAudienceTab('konsumen')}
+                      className={`py-1.5 rounded-lg text-xs font-bold transition ${
+                        jumatAudienceTab === 'konsumen'
+                          ? 'bg-[#0F3566] text-white shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Konsumen
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setJumatAudienceTab('mitra')}
+                      className={`py-1.5 rounded-lg text-xs font-bold transition ${
+                        jumatAudienceTab === 'mitra'
+                          ? 'bg-[#0F3566] text-white shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Mitra
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => triggerToast('Tautan program Jumat Berkah disalin!')}
-                  className="text-slate-600"
-                >
-                  <Icon name="Share2" size={18} />
-                </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
-                <div className="rounded-2xl bg-gradient-to-r from-[#0F3566] to-[#2563EB] p-4 text-white shadow-md">
-                  <h2 className="text-base font-extrabold">Jumat Berkah bersama Foodloop 💙</h2>
-                  <p className="text-xs text-blue-100 mt-1">
-                    Berbagi Kebaikan, Kurangi Limbah, Beri Makan Sesama & Golongan Asnaf.
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
-                  <h3 className="text-xs font-extrabold text-slate-900">Capaian Jumat Berkah Pekan Ini</h3>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div>
-                      <span className="block text-sm font-extrabold text-[#0F3566]">
-                        {jumatStats.portions.toLocaleString('id-ID')} Porsi
-                      </span>
-                      <span className="text-[10px] text-slate-500">Disalurkan</span>
-                    </div>
-                    <div>
-                      <span className="block text-sm font-extrabold text-emerald-600">Rp{jumatStats.totalMoney}M</span>
-                      <span className="text-[10px] text-slate-500">Total Donasi</span>
-                    </div>
-                    <div>
-                      <span className="block text-sm font-extrabold text-slate-900">{jumatStats.partners} Mitra</span>
-                      <span className="text-[10px] text-slate-500">Mitra Terlibat</span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-emerald-500 rounded-full"
-                        style={{ width: `${Math.min(100, Math.round((jumatStats.portions / jumatStats.target) * 100))}%` }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-1.5">
-                      <strong>{Math.round((jumatStats.portions / jumatStats.target) * 100)}%</strong> dari target 2.000 porsi pekan ini
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-xs font-extrabold text-slate-900 mb-2.5">Pilihan Paket Berbagi</h3>
-                  <div className="space-y-2.5">
-                    {DONATION_PACKAGES.map((pkg) => (
-                      <div
-                        key={pkg.id}
-                        className="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex items-center justify-between gap-2.5"
-                      >
-                        <img src={pkg.image} alt={pkg.title} className="w-14 h-14 rounded-xl object-cover shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-extrabold text-slate-900">{pkg.title}</h4>
-                          <p className="text-xs font-bold text-[#0F3566]">{formatRupiah(pkg.price)}</p>
-                          <p className="text-[10px] text-slate-500 truncate">{pkg.desc}</p>
-                        </div>
+              {/* Scrollable Body */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-4xl w-full mx-auto pb-24">
+                {jumatAudienceTab === 'konsumen' ? (
+                  <>
+                    {/* Hero Banner Mockup 1 */}
+                    <div className="relative rounded-2xl bg-gradient-to-r from-[#17436B] via-[#1E5685] to-[#2B6EA6] p-4 sm:p-6 text-white overflow-hidden shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="relative z-10 max-w-md">
+                        <h2 className="text-lg sm:text-xl font-extrabold leading-tight">
+                          Jumat Berkah<br />bersama Foodloop 🤍
+                        </h2>
+                        <p className="text-xs text-blue-100 mt-1.5 leading-relaxed">
+                          Berbagi Kebaikan, Kurangi Limbah,<br />Beri Makan Sesama
+                        </p>
                         <button
-                          onClick={() => {
-                            setJumatStats((prev) => ({
-                              ...prev,
-                              portions: prev.portions + pkg.portions
-                            }));
-                            setImpactStats((prev) => ({
-                              ...prev,
-                              sharedCount: prev.sharedCount + pkg.portions,
-                              points: prev.points + pkg.portions * 15
-                            }));
-                            triggerToast(`Terima kasih! Donasi ${pkg.title} berhasil dicatat.`);
-                          }}
-                          className="px-3 py-1.5 rounded-full border border-[#0F3566] text-[#0F3566] hover:bg-[#0F3566] hover:text-white text-[11px] font-bold transition shrink-0"
+                          type="button"
+                          onClick={() => handleDonatePortion(1, 15000, 'Paket Berbagi 1 Porsi')}
+                          className="mt-3 px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition"
                         >
-                          + Donasi
+                          Donasi Sekarang
                         </button>
                       </div>
-                    ))}
-                  </div>
-                </div>
 
-                <div className="bg-blue-50/70 rounded-2xl p-3.5 border border-blue-100 text-xs">
-                  <span className="font-extrabold text-[#0F3566] block mb-0.5">Distribusi & Penerima Manfaat</span>
-                  <p className="text-slate-600 text-[11px]">
-                    Distribusi pekan lalu: <strong>1.250 Porsi</strong> disalurkan ke Area Bandung Selatan, Panti Asuhan & Pekerja Harian.
-                  </p>
+                      <div className="w-full sm:w-44 h-28 rounded-xl overflow-hidden bg-white/15 shrink-0 border border-white/20">
+                        <img
+                          src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=500&q=80"
+                          alt="Distribusi Jumat Berkah"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Capaian Jumat Berkah Pekan Ini */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                      <h3 className="text-xs font-extrabold text-slate-900">Capaian Jumat Berkah Pekan Ini</h3>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="flex flex-col items-center">
+                          <span className="text-xs sm:text-sm font-extrabold text-slate-900">
+                            {jumatStats.portions.toLocaleString('id-ID')} Porsi
+                          </span>
+                          <span className="text-[10px] text-slate-500">Disalurkan</span>
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <span className="text-xs sm:text-sm font-extrabold text-emerald-600">
+                            Rp{jumatStats.totalMoney}M
+                          </span>
+                          <span className="text-[10px] text-slate-500">Total Donasi</span>
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <span className="text-xs sm:text-sm font-extrabold text-slate-900">
+                            {jumatStats.partners} Mitra
+                          </span>
+                          <span className="text-[10px] text-slate-500">Mitra Terlibat</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full transition-all"
+                            style={{ width: `${Math.min(100, Math.round((jumatStats.portions / jumatStats.target) * 100))}%` }}
+                          />
+                        </div>
+                        <p className="text-[11px] text-slate-600 mt-1.5 font-medium">
+                          <strong className="text-slate-900">
+                            {Math.min(100, Math.round((jumatStats.portions / jumatStats.target) * 100))}%
+                          </strong>{' '}
+                          dari target 2.000 porsi pekan ini
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Pilihan Paket Berbagi */}
+                    <div>
+                      <h3 className="text-xs font-extrabold text-slate-900 mb-2.5">Pilihan Paket Berbagi</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        {DONATION_PACKAGES.map((pkg) => (
+                          <div
+                            key={pkg.id}
+                            className="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex items-center justify-between gap-2.5"
+                          >
+                            <img src={pkg.image} alt={pkg.title} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-xs font-extrabold text-slate-900 truncate">{pkg.title}</h4>
+                              <p className="text-xs font-bold text-[#0F3566]">{formatRupiah(pkg.price)}</p>
+                              <p className="text-[10px] text-slate-500 line-clamp-2">{pkg.desc}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleDonatePortion(pkg.portions, pkg.price, pkg.title)}
+                              className="px-3 py-1.5 rounded-xl border border-[#0F3566] text-[#0F3566] hover:bg-[#0F3566] hover:text-white text-[11px] font-bold transition shrink-0"
+                            >
+                              + Donasi
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Distribusi & Penerima Manfaat */}
+                    <div className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center gap-3">
+                      <img
+                        src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=300&q=80"
+                        alt="Distribusi Makanan"
+                        className="w-16 h-16 rounded-xl object-cover shrink-0"
+                      />
+                      <div className="text-xs space-y-1">
+                        <span className="font-extrabold text-slate-900 block">Distribusi & Penerima Manfaat</span>
+                        <p className="text-[11px] text-slate-600 leading-snug">
+                          Distribusi pekan lalu: <strong className="text-slate-900">1.250 Porsi</strong> disalurkan ke Area Bandung Selatan & Pemulung Jalanan.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setShowDocumentationModal(true)}
+                          className="text-[11px] font-bold text-[#0F3566] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>Lihat Dokumentasi</span>
+                          <span>→</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Mitra Katering & Resto Berpartisipasi */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                      <h3 className="text-xs font-extrabold text-slate-900 mb-3">Mitra Katering & Resto Berpartisipasi</h3>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {MITRA_PARTNERS.map((m) => (
+                          <button
+                            type="button"
+                            key={m.id}
+                            onClick={() => triggerToast(`${m.name}: ${m.portions} tersalurkan pekan ini`)}
+                            className="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-100 flex items-center gap-2 text-left transition"
+                          >
+                            <div className={`w-9 h-9 rounded-full ${m.bg} font-extrabold text-xs flex items-center justify-center shrink-0`}>
+                              {m.badge}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-bold text-slate-800 leading-tight line-clamp-2">{m.name}</p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* ==================== JUMAT BERKAH — INFAK & SEDEKAH UANG (MOCKUP 2) ==================== */
+                  <>
+                    <div className="relative rounded-2xl bg-gradient-to-r from-[#164268] via-[#1E5685] to-[#2B6FA6] p-4 sm:p-6 text-white overflow-hidden shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="relative z-10 max-w-md space-y-2">
+                        <h2 className="text-lg sm:text-xl font-extrabold leading-tight">
+                          Jumat Berkah bersama Foodloop 🤍
+                        </h2>
+                        <p className="text-xs text-blue-100 font-medium">
+                          Infak & Sedekah Uang • Berbagi Makanan Surplus
+                        </p>
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          <span className="text-[10px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">
+                            Penyaluran Transparan & Terpercaya
+                          </span>
+                          <span className="text-[10px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">
+                            Berbagi Berkah Setiap Pekan
+                          </span>
+                        </div>
+                        <div className="pt-1">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-blue-950/50 border border-white/20 px-3 py-1 rounded-full">
+                            <Icon name="Utensils" size={12} className="text-amber-300" />
+                            <span>Total Pekan Ini: {jumatStats.weeklyPortionsBanner.toLocaleString('id-ID')} Porsi Tersalurkan</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="w-full sm:w-44 h-28 rounded-xl overflow-hidden bg-white/15 shrink-0 border border-white/20">
+                        <img
+                          src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=500&q=80"
+                          alt="Infak & Berbagi"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Infak & Sedekah Uang (Tunai) */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                          <Icon name="HandCoins" size={16} />
+                        </div>
+                        <div>
+                          <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">Infak & Sedekah Uang</h3>
+                          <p className="text-[11px] text-slate-500">Nominal bebas atau pilih paket infak</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-2">
+                        {[10000, 25000, 50000, 100000].map((nom) => (
+                          <button
+                            type="button"
+                            key={nom}
+                            onClick={() => {
+                              setInfaqNominal(nom);
+                              setCustomInfaqInput(nom.toLocaleString('id-ID'));
+                            }}
+                            className={`py-2 rounded-xl text-xs font-bold border transition ${
+                              infaqNominal === nom
+                                ? 'bg-blue-50 border-[#0F3566] text-[#0F3566]'
+                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            {formatRupiah(nom)}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Masukkan Nominal Lain (Rp)</label>
+                        <div className="relative">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                          <input
+                            type="text"
+                            value={customInfaqInput}
+                            onChange={(e) => {
+                              setCustomInfaqInput(e.target.value);
+                              const num = parseInt(e.target.value.replace(/\D/g, ''), 10);
+                              setInfaqNominal(isNaN(num) ? 0 : num);
+                            }}
+                            className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#0F3566]"
+                          />
+                          <Icon name="Check" size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-600" />
+                        </div>
+                      </div>
+
+                      <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={hideDonorName}
+                          onChange={(e) => setHideDonorName(e.target.checked)}
+                          className="w-4 h-4 accent-[#0F3566] rounded"
+                        />
+                        <span>Sembunyikan nama saya (Hamba Allah)</span>
+                      </label>
+
+                      <p className="text-[11px] text-slate-500">
+                        Penyaluran: Dikirim langsung ke rekening bank mitra penyalur infak resmi
+                      </p>
+                    </div>
+
+                    {/* Mitra Bank & Penyaluran Resmi */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                      <h3 className="text-xs font-extrabold text-slate-900">Mitra Bank & Penyaluran Resmi</h3>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {OFFICIAL_BANKS.map((bank) => (
+                          <div
+                            key={bank.id}
+                            className="rounded-xl border border-slate-200/80 p-3 bg-slate-50/40 flex flex-col justify-between gap-2.5"
+                          >
+                            <div className="flex items-start gap-2.5">
+                              <span className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold shrink-0 ${bank.badgeBg}`}>
+                                {bank.badge}
+                              </span>
+                              <div className="min-w-0 flex-1 text-xs">
+                                <p className="font-extrabold text-slate-900">{bank.name}</p>
+                                <p className="text-[11px] font-bold text-slate-700">No. Rek: {bank.account}</p>
+                                <p className="text-[10px] text-slate-500 leading-snug">{bank.purpose}</p>
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-1">
+                                  <Icon name="CheckCircle2" size={12} /> Terverifikasi / Resmi
+                                </span>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => copyAccountNumber(bank.account, bank.name)}
+                              className="w-full py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition"
+                            >
+                              <Icon name="Copy" size={12} />
+                              <span>Salin Rekening</span>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowAllBanks(!showAllBanks)}
+                        className="w-full py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-between px-3.5 transition"
+                      >
+                        <span>{showAllBanks ? 'Sembunyikan Rekening Lainnya' : 'Lihat Semua Rekening Mitra'}</span>
+                        <Icon name={showAllBanks ? 'ChevronUp' : 'ChevronRight'} size={15} />
+                      </button>
+
+                      {showAllBanks && (
+                        <div className="rounded-xl bg-blue-50/60 border border-blue-100 p-3 text-xs space-y-1.5">
+                          <p className="font-extrabold text-[#0F3566]">Rekening Tambahan Terverifikasi</p>
+                          <p className="text-[11px] text-slate-700">
+                            • <strong>BJB Syariah Peduli:</strong> 504-0102-99881 • Penyaluran Pangan Komunitas Bandung
+                          </p>
+                          <p className="text-[11px] text-slate-700">
+                            • <strong>Dompet Dhuafa Jawa Barat:</strong> 234-567-8901 • Dapur Umum & Santri Yatim
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Pilihan Paket Makanan Jumat Berkah */}
+                    <div>
+                      <h3 className="text-xs font-extrabold text-slate-900 mb-2.5">Pilihan Paket Makanan Jumat Berkah</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {JUMAT_FOOD_PACKAGES.map((pkg) => (
+                          <div
+                            key={pkg.id}
+                            className="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex items-center gap-3"
+                          >
+                            <img src={pkg.image} alt={pkg.title} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-xs font-extrabold text-slate-900 truncate">{pkg.title}</h4>
+                              <p className="text-xs font-bold text-[#0F3566]">{formatRupiah(pkg.price)}</p>
+                              <button
+                                type="button"
+                                onClick={() => handleDonatePortion(pkg.portions, pkg.price, pkg.title)}
+                                className="mt-1.5 px-3 py-1 rounded-lg border border-slate-200 hover:border-[#0F3566] text-[11px] font-bold text-slate-700 hover:text-[#0F3566] transition"
+                              >
+                                + Tambah
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Laporan & Transparansi */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-xs space-y-1.5">
+                      <h3 className="font-extrabold text-slate-900">Laporan & Transparansi</h3>
+                      <p className="text-[11px] text-slate-700">
+                        Dana Terkumpul Pekan Ini:{' '}
+                        <strong className="text-slate-900">{formatRupiah(jumatStats.collectedFunds)}</strong>
+                      </p>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        Penyaluran Terakhir: 1.850 paket makanan di Masjid Raya Bandung & Panti Asuhan (04 Des 2026)
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowTransparencyModal(true)}
+                        className="text-[11px] font-bold text-[#0F3566] hover:underline inline-flex items-center gap-1 pt-0.5"
+                      >
+                        <span>Lihat Laporan Transparansi Keuangan</span>
+                        <span>→</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Sticky Bottom Action Bar Jumat Berkah */}
+              <div className="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-8 py-2.5 z-20">
+                <div className="max-w-4xl w-full mx-auto flex items-center justify-between gap-3">
+                  {jumatAudienceTab === 'konsumen' ? (
+                    <>
+                      <span className="text-xs font-bold text-slate-800">Donasi Atas Nama Kamu</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDonatePortion(1, 15000, 'Donasi Atas Nama Kamu')}
+                        className="px-5 py-2.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 shadow"
+                      >
+                        <Icon name="Heart" size={14} className="fill-white" />
+                        <span>Donasi Sekarang</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-xs">
+                        <span className="text-slate-500 block text-[10px]">Nominal Infak Dipilih</span>
+                        <strong className="text-[#0F3566] font-extrabold">
+                          {formatRupiah(infaqNominal || parseInt(String(customInfaqInput).replace(/\D/g, ''), 10) || 50000)}
+                        </strong>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleInfaqSubmit}
+                        className="px-6 py-2.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 shadow"
+                      >
+                        <Icon name="Heart" size={14} />
+                        <span>Infak Sekarang</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
               <BottomNav active="home" />
+
+              {/* Modal Dokumentasi Distribusi */}
+              {showDocumentationModal && (
+                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-extrabold text-slate-900">Dokumentasi Distribusi Pekan Lalu</h3>
+                      <button
+                        type="button"
+                        onClick={() => setShowDocumentationModal(false)}
+                        className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center"
+                      >
+                        <Icon name="X" size={16} />
+                      </button>
+                    </div>
+                    <img
+                      src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=600&q=80"
+                      alt="Dokumentasi"
+                      className="w-full h-40 object-cover rounded-2xl"
+                    />
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Sebanyak <strong>1.250 porsi</strong> makanan surplus layak konsumsi & paket nasi hangat telah didistribusikan pada Jumat lalu bersama relawan di Bandung Selatan.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setShowDocumentationModal(false)}
+                      className="w-full py-2.5 rounded-full bg-[#0F3566] text-white text-xs font-bold"
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal Laporan Transparansi Keuangan */}
+              {showTransparencyModal && (
+                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-extrabold text-slate-900">Laporan Transparansi Keuangan</h3>
+                      <button
+                        type="button"
+                        onClick={() => setShowTransparencyModal(false)}
+                        className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center"
+                      >
+                        <Icon name="X" size={16} />
+                      </button>
+                    </div>
+                    <div className="bg-slate-50 rounded-2xl p-3.5 text-xs space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Dana Terkumpul Pekan Ini</span>
+                        <strong className="text-[#0F3566]">{formatRupiah(jumatStats.collectedFunds)}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Penyaluran Terakhir (04 Des 2026)</span>
+                        <strong className="text-emerald-700">1.850 Paket</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Lokasi Penyaluran</span>
+                        <strong className="text-slate-800">Masjid Raya Bandung & Panti Asuhan</strong>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowTransparencyModal(false)}
+                      className="w-full py-2.5 rounded-full bg-[#0F3566] text-white text-xs font-bold"
+                    >
+                      Mengerti
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
           {/* ==================== 21. PROFIL ==================== */}
           {screen === 'profile' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 pt-[max(16px,var(--safe-top))] space-y-4 max-w-2xl mx-auto w-full">
                 <h1 className="text-base font-extrabold text-center text-slate-900">Profil</h1>
 
                 <div className="flex flex-col items-center text-center">
@@ -2240,17 +3370,19 @@
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100">
                   {[
                     { icon: 'MapPin', label: 'Alamat Saya', action: () => triggerToast('Alamat: Jl. Melati No. 18, Bandung') },
-                    { icon: 'Store', label: 'Beralih ke Dashboard Mitra', action: () => setScreen('partnerDashboard') },
+                    { icon: 'Store', label: 'Beralih ke Dashboard Mitra', action: () => { setSellerView('dashboard'); navigateTo('partnerDashboard'); } },
+                    { icon: 'UserPlus', label: 'Registrasi Mitra / Usaha', action: () => navigateTo('mitraRegister') },
                     { icon: 'HelpCircle', label: 'Bantuan & FAQ', action: () => triggerToast('Pusat Bantuan FOODLOOP 24/7') },
                     { icon: 'Info', label: 'Tentang Foodloop', action: () => triggerToast('FOODLOOP: Turning Surplus into Sustainable Impact') },
                     {
                       icon: 'LogOut',
                       label: 'Keluar Akun',
                       danger: true,
-                      action: () => setScreen('login')
+                      action: () => navigateTo('login')
                     }
                   ].map((item, idx) => (
                     <button
+                      type="button"
                       key={idx}
                       onClick={item.action}
                       className="w-full px-4 py-3.5 flex items-center justify-between text-xs hover:bg-slate-50 transition"
@@ -2274,6 +3406,7 @@
                   <div className="bg-white rounded-xl px-3 py-2 border border-slate-200 flex items-center justify-between">
                     <span className="text-xs font-extrabold text-slate-900">Kode: FOODLOOPVIYA</span>
                     <button
+                      type="button"
                       onClick={() => triggerToast('Kode referral FOODLOOPVIYA disalin!')}
                       className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#0F3566] flex items-center gap-1"
                     >
@@ -2281,6 +3414,7 @@
                     </button>
                   </div>
                   <button
+                    type="button"
                     onClick={() => triggerToast('Undangan referral dikirim!')}
                     className="w-full py-2.5 rounded-full bg-[#0F3566] text-white font-bold text-xs shadow"
                   >
@@ -2293,101 +3427,600 @@
             </div>
           )}
 
-          {/* ==================== 22. MODE MITRA ==================== */}
+          {/* ==================== 22. MODE MITRA & DASHBOARD PENJUAL (MOCKUP 4) ==================== */}
           {screen === 'partnerDashboard' && (
-            <div className="flex-1 w-full flex flex-col overflow-hidden">
-              <div className="bg-[#0F3566] text-white px-4 py-3.5 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Portal Mitra Terverifikasi</span>
-                  <h1 className="text-base font-extrabold">Toko Roti Sedap & Mitra</h1>
-                </div>
-                <button
-                  onClick={() => setScreen('home')}
-                  className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold"
-                >
-                  Mode Konsumen
-                </button>
-              </div>
+            <div className="flex-1 w-full flex flex-col overflow-hidden bg-[#F8FAFC]">
+              {/* Top Navy Store Header (Mockup 4) */}
+              <div className="bg-[#0F3566] text-white px-4 sm:px-8 pt-[max(14px,var(--safe-top))] pb-3 shrink-0 shadow-sm">
+                <div className="max-w-5xl w-full mx-auto">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sellerView !== 'dashboard') {
+                            setSellerView('dashboard');
+                          } else {
+                            navigateTo('home');
+                          }
+                        }}
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0"
+                        title="Kembali"
+                      >
+                        <Icon name="ChevronLeft" size={18} />
+                      </button>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl mx-auto w-full">
-                <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm grid grid-cols-2 gap-3">
-                  <div className="bg-blue-50/70 p-3 rounded-xl">
-                    <span className="text-[10px] text-slate-500 font-semibold block">Pendapatan Bersih</span>
-                    <span className="text-base font-extrabold text-[#0F3566]">Rp1.480.000</span>
-                    <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">Komisi platform 15%</span>
-                  </div>
-                  <div className="bg-emerald-50/70 p-3 rounded-xl">
-                    <span className="text-[10px] text-slate-500 font-semibold block">Surplus Terselamatkan</span>
-                    <span className="text-base font-extrabold text-emerald-700">68.5 kg</span>
-                    <span className="text-[10px] text-slate-600 block mt-0.5">Lolos Cek Kelayakan</span>
-                  </div>
-                </div>
+                      <div className="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <Icon name="Store" size={20} className="text-white" />
+                      </div>
 
-                <form
-                  onSubmit={handleAddPartnerProduct}
-                  className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3"
-                >
-                  <h2 className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
-                    <Icon name="Plus" size={15} className="text-[#0F3566]" />
-                    <span>Daftarkan Surplus / Olahan Baru</span>
-                  </h2>
+                      <div className="min-w-0">
+                        <h1 className="text-base sm:text-lg font-extrabold truncate">
+                          {mitraStoreName || 'Toko Roti Sedap'}
+                        </h1>
+                        <div className="flex items-center gap-1.5 text-[11px] text-blue-100">
+                          <span className="font-bold text-amber-300">4.9 ★</span>
+                          <span>•</span>
+                          <span>Bakery & Resto</span>
+                        </div>
+                      </div>
+                    </div>
 
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Kategori Jalur Foodloop</label>
-                    <select
-                      value={newSurplusCategory}
-                      onChange={(e) => setNewSurplusCategory(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 font-semibold"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMitraIsOpen(!mitraIsOpen);
+                        triggerToast(!mitraIsOpen ? 'Status Toko: Buka' : 'Status Toko: Tutup Sementara');
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-white text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow shrink-0"
                     >
-                      <option value="makanan">1. Makanan Surplus Layak Konsumsi</option>
-                      <option value="pakan">2. Sisa Makanan Kering (Pakan Ternak)</option>
-                      <option value="kompos">3. Produk Olahan Basah (Kompos & Pupuk)</option>
-                    </select>
+                      <span className={`w-2 h-2 rounded-full ${mitraIsOpen ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                      <span>{mitraIsOpen ? 'Toko Buka' : 'Toko Tutup'}</span>
+                    </button>
                   </div>
 
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Nama Produk</label>
-                    <input
-                      type="text"
-                      required
-                      value={newSurplusName}
-                      onChange={(e) => setNewSurplusName(e.target.value)}
-                      placeholder="Contoh: Croissant Box Sore / Kompos 2kg"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                    />
-                  </div>
+                  {/* 3 Sub-Tabs: Ringkasan Toko | Pesanan (2) | Produk (2) */}
+                  <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSellerSubTab('ringkasan');
+                        setSellerView('dashboard');
+                      }}
+                      className={`px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+                        sellerSubTab === 'ringkasan' && sellerView === 'dashboard'
+                          ? 'bg-white text-[#0F3566] shadow-sm'
+                          : 'text-blue-100 hover:bg-white/10'
+                      }`}
+                    >
+                      Ringkasan Toko
+                    </button>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Foodloop (Rp)</label>
-                      <input
-                        type="number"
-                        required
-                        value={newSurplusPrice}
-                        onChange={(e) => setNewSurplusPrice(e.target.value)}
-                        placeholder="15000"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Stok Tersedia</label>
-                      <input
-                        type="number"
-                        value={newSurplusStock}
-                        onChange={(e) => setNewSurplusStock(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                      />
-                    </div>
-                  </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSellerSubTab('pesanan');
+                        setSellerView('orders');
+                      }}
+                      className={`px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+                        sellerSubTab === 'pesanan' || sellerView === 'orders'
+                          ? 'bg-white text-[#0F3566] shadow-sm'
+                          : 'text-blue-100 hover:bg-white/10'
+                      }`}
+                    >
+                      Pesanan ({activeOrders.length})
+                    </button>
 
-                  <button
-                    type="submit"
-                    className="w-full py-3 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-xs shadow"
-                  >
-                    Tayangkan ke Marketplace
-                  </button>
-                </form>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSellerSubTab('produk');
+                        setSellerView('products');
+                      }}
+                      className={`px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+                        sellerSubTab === 'produk' || sellerView === 'products'
+                          ? 'bg-white text-[#0F3566] shadow-sm'
+                          : 'text-blue-100 hover:bg-white/10'
+                      }`}
+                    >
+                      Produk ({products.length})
+                    </button>
+                  </div>
+                </div>
               </div>
+
+              {/* Scrollable Content Area */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-5xl w-full mx-auto">
+                {sellerView === 'dashboard' && (
+                  <>
+                    {/* Pesanan Masuk 4 Kolom */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                      <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-sm font-extrabold text-slate-900">Pesanan Masuk</h2>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSellerSubTab('pesanan');
+                            setSellerView('orders');
+                          }}
+                          className="text-xs font-bold text-[#0F3566] hover:underline"
+                        >
+                          Kelola Pesanan →
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-4 divide-x divide-slate-100 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setSellerView('orders')}
+                          className="py-1 hover:bg-slate-50 rounded-l-xl transition"
+                        >
+                          <span className="block text-xl font-extrabold text-slate-900">
+                            {activeOrders.filter((o) => o.status === 'Perlu Siap').length}
+                          </span>
+                          <span className="text-[11px] text-slate-500 font-medium">Perlu Siap</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSellerView('orders')}
+                          className="py-1 hover:bg-slate-50 transition"
+                        >
+                          <span className="block text-xl font-extrabold text-slate-900">
+                            {activeOrders.filter((o) => o.status === 'Diproses').length}
+                          </span>
+                          <span className="text-[11px] text-slate-500 font-medium">Diproses</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSellerView('orders')}
+                          className="py-1 hover:bg-slate-50 transition"
+                        >
+                          <span className="block text-xl font-extrabold text-slate-900">
+                            {activeOrders.filter((o) => o.status === 'Siap Ambil').length}
+                          </span>
+                          <span className="text-[11px] text-slate-500 font-medium">Siap Ambil</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSellerView('orders')}
+                          className="py-1 hover:bg-slate-50 rounded-r-xl transition"
+                        >
+                          <span className="block text-xl font-extrabold text-slate-900">
+                            {3 + activeOrders.filter((o) => o.status === 'Selesai').length}
+                          </span>
+                          <span className="text-[11px] text-slate-500 font-medium">Selesai</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Fitur Penjual Foodloop (8 Grid Menu + Badge Notifikasi) */}
+                    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm">
+                      <h2 className="text-sm font-extrabold text-slate-900 mb-4">Fitur Penjual Foodloop</h2>
+
+                      <div className="grid grid-cols-4 gap-3 sm:gap-5 text-center">
+                        {[
+                          {
+                            id: 'products',
+                            label: 'Produk Saya',
+                            icon: 'Package',
+                            bg: 'bg-blue-50 text-[#0F3566]',
+                            badge: 0
+                          },
+                          {
+                            id: 'addProduct',
+                            label: 'Tambah Produk',
+                            icon: 'PlusCircle',
+                            bg: 'bg-emerald-50 text-emerald-700',
+                            badge: 0
+                          },
+                          {
+                            id: 'curation',
+                            label: 'Tahap Kurasi',
+                            icon: 'CheckCircle2',
+                            bg: 'bg-teal-50 text-teal-700',
+                            badge: curationItems.length
+                          },
+                          {
+                            id: 'balance',
+                            label: 'Saldo Penjual',
+                            icon: 'Wallet',
+                            bg: 'bg-blue-50 text-blue-900',
+                            badge: 0
+                          },
+                          {
+                            id: 'promo',
+                            label: 'Promosi Toko',
+                            icon: 'Tag',
+                            bg: 'bg-sky-50 text-sky-800',
+                            badge: 0
+                          },
+                          {
+                            id: 'chat',
+                            label: 'Chat Pembeli',
+                            icon: 'MessageSquare',
+                            bg: 'bg-blue-50 text-[#0F3566]',
+                            badge: unreadChatCount
+                          },
+                          {
+                            id: 'orders',
+                            label: 'Pesanan Aktif',
+                            icon: 'ClipboardList',
+                            bg: 'bg-slate-100 text-slate-800',
+                            badge: 0
+                          },
+                          {
+                            id: 'schedule',
+                            label: 'Jadwal Toko',
+                            icon: 'Calendar',
+                            bg: 'bg-emerald-50 text-emerald-700',
+                            badge: 0
+                          }
+                        ].map((feat) => (
+                          <button
+                            type="button"
+                            key={feat.id}
+                            onClick={() => setSellerView(feat.id)}
+                            className="flex flex-col items-center gap-1.5 group relative"
+                          >
+                            <div className="relative">
+                              <div
+                                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${feat.bg} flex items-center justify-center shadow-xs group-hover:scale-105 transition`}
+                              >
+                                <Icon name={feat.icon} size={22} />
+                              </div>
+                              {feat.badge > 0 && (
+                                <span className="w-5 h-5 rounded-full bg-[#1D63B8] text-white text-[10px] font-extrabold flex items-center justify-center absolute -top-1.5 -right-1.5 shadow">
+                                  {feat.badge}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] font-semibold text-slate-800 leading-tight">
+                              {feat.label}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Bisnis Saya • Pekan Ini (Chart Batang Sen - Min) */}
+                    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm space-y-4">
+                      <h2 className="text-sm font-extrabold text-slate-900">Bisnis Saya • Pekan Ini</h2>
+
+                      <div className="grid grid-cols-2 divide-x divide-slate-100">
+                        <div className="pr-3">
+                          <span className="block text-[11px] text-slate-500">Pendapatan</span>
+                          <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
+                            <span className="text-base sm:text-lg font-extrabold text-slate-900">Rp449.000</span>
+                            <span className="text-[11px] font-bold text-emerald-600">(+18%)</span>
+                          </div>
+                        </div>
+                        <div className="pl-4">
+                          <span className="block text-[11px] text-slate-500">Terjual</span>
+                          <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
+                            <span className="text-base sm:text-lg font-extrabold text-slate-900">16 Paket</span>
+                            <span className="text-[11px] text-slate-500">(19.6 kg)</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Bar Chart Sen - Min */}
+                      <div className="pt-2">
+                        <div className="grid grid-cols-7 gap-2 sm:gap-4 items-end h-28 px-1">
+                          {[
+                            { day: 'Sen', pct: 55, color: 'bg-[#1D63B8]' },
+                            { day: 'Ma', pct: 35, color: 'bg-[#1D63B8]' },
+                            { day: 'Di', pct: 58, color: 'bg-[#1D63B8]' },
+                            { day: 'Jur', pct: 32, color: 'bg-[#1D63B8]' },
+                            { day: 'Sin', pct: 85, color: 'bg-[#1D63B8]' },
+                            { day: 'Sen', pct: 72, color: 'bg-[#1D63B8]' },
+                            { day: 'Min', pct: 72, color: 'bg-emerald-600' }
+                          ].map((bar, idx) => (
+                            <div key={idx} className="flex flex-col items-center h-full justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => triggerToast(`${bar.day}: Aktivitas penjualan ${bar.pct}%`)}
+                                style={{ height: `${bar.pct}%` }}
+                                className={`w-full max-w-[34px] rounded-t-lg ${bar.color} hover:opacity-90 transition-all`}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-7 gap-2 sm:gap-4 text-center mt-1.5">
+                          {['Sen', 'Ma', 'Di', 'Jur', 'Sin', 'Sen', 'Min'].map((lbl, idx) => (
+                            <span key={idx} className="text-[11px] font-medium text-slate-500">
+                              {lbl}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* Sub-view: Produk Saya */}
+                {sellerView === 'products' && (
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold text-slate-900">Produk Saya ({products.length})</h2>
+                      <button
+                        type="button"
+                        onClick={() => setSellerView('addProduct')}
+                        className="px-3 py-1.5 rounded-full bg-[#0F3566] text-white text-xs font-bold flex items-center gap-1"
+                      >
+                        <Icon name="Plus" size={14} /> Tambah Produk
+                      </button>
+                    </div>
+                    <div className="space-y-2.5">
+                      {products.map((p) => (
+                        <div key={p.id} className="p-3 rounded-xl border border-slate-100 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img src={p.image} alt={p.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-extrabold text-slate-900 truncate">{p.name}</p>
+                              <p className="text-[11px] text-slate-500">
+                                {formatRupiah(p.price)} • Stok: {p.stock} pcs • {p.categoryLabel}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold shrink-0">
+                            {p.status || 'Tayang'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Sub-view: Tambah Produk */}
+                {sellerView === 'addProduct' && (
+                  <form
+                    onSubmit={handleAddPartnerProduct}
+                    className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm space-y-3"
+                  >
+                    <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                      <Icon name="Plus" size={16} className="text-[#0F3566]" />
+                      <span>Daftarkan Surplus / Olahan Baru</span>
+                    </h2>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Kategori Jalur Foodloop</label>
+                      <select
+                        value={newSurplusCategory}
+                        onChange={(e) => setNewSurplusCategory(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 font-semibold"
+                      >
+                        <option value="makanan">1. Makanan Surplus Layak Konsumsi</option>
+                        <option value="pakan">2. Sisa Makanan Kering (Pakan Ternak)</option>
+                        <option value="kompos">3. Produk Olahan Basah (Kompos & Pupuk)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Nama Produk</label>
+                      <input
+                        type="text"
+                        required
+                        value={newSurplusName}
+                        onChange={(e) => setNewSurplusName(e.target.value)}
+                        placeholder="Contoh: Croissant Box Sore / Kompos 2kg"
+                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Foodloop (Rp)</label>
+                        <input
+                          type="number"
+                          required
+                          value={newSurplusPrice}
+                          onChange={(e) => setNewSurplusPrice(e.target.value)}
+                          placeholder="15000"
+                          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Stok Tersedia</label>
+                        <input
+                          type="number"
+                          value={newSurplusStock}
+                          onChange={(e) => setNewSurplusStock(e.target.value)}
+                          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-3 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-xs shadow"
+                    >
+                      Ajukan ke Tahap Kurasi & Marketplace
+                    </button>
+                  </form>
+                )}
+
+                {/* Sub-view: Tahap Kurasi */}
+                {sellerView === 'curation' && (
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Tahap Kurasi Kelayakan ({curationItems.length})</h2>
+                    {curationItems.map((c) => (
+                      <div key={c.id} className="p-3.5 rounded-xl border border-slate-100 bg-slate-50/50 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-extrabold text-slate-900">{c.name}</p>
+                            <p className="text-[11px] text-slate-500">
+                              {c.category} • {c.submittedAt}
+                            </p>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                            {c.status}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-600">{c.note}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCurationItems((prev) => prev.filter((item) => item.id !== c.id));
+                            triggerToast(`${c.name} lolos kurasi & tayang di Marketplace!`);
+                          }}
+                          className="px-3.5 py-1.5 rounded-lg bg-[#0F3566] text-white text-[11px] font-bold"
+                        >
+                          Selesaikan Verifikasi Kurasi
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Sub-view: Saldo Penjual */}
+                {sellerView === 'balance' && (
+                  <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm space-y-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Saldo Penjual</h2>
+                    <div className="rounded-2xl bg-gradient-to-r from-[#0F3566] to-[#1D63B8] p-4 text-white">
+                      <span className="text-[11px] text-blue-100 block">Saldo Dapat Dicairkan</span>
+                      <span className="text-2xl font-extrabold">{formatRupiah(mitraBalance)}</span>
+                      <p className="text-[10px] text-blue-100 mt-1">Komisi platform sirkular 15% sudah diperhitungkan</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mitraBalance > 0) {
+                          setMitraBalance(0);
+                          triggerToast('Permintaan penarikan saldo berhasil diproses!');
+                        } else {
+                          triggerToast('Saldo sudah dicairkan');
+                        }
+                      }}
+                      className="w-full py-3 rounded-full bg-[#0F3566] text-white text-xs font-bold"
+                    >
+                      Tarik Saldo ke Rekening Mitra
+                    </button>
+                  </div>
+                )}
+
+                {/* Sub-view: Promosi Toko */}
+                {sellerView === 'promo' && (
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Promosi Toko</h2>
+                    <div className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between">
+                      <div>
+                        <p className="text-xs font-extrabold text-slate-900">Flash Rescue Sore (Diskon 40%)</p>
+                        <p className="text-[11px] text-slate-500">Aktifkan potongan harga untuk produk mendekati jam tutup</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMitraPromoActive(!mitraPromoActive);
+                          triggerToast(!mitraPromoActive ? 'Promosi Toko diaktifkan!' : 'Promosi Toko dijeda');
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                          mitraPromoActive ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {mitraPromoActive ? 'Aktif' : 'Nonaktif'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sub-view: Chat Pembeli */}
+                {sellerView === 'chat' && (
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Chat Pembeli</h2>
+                    {buyerChats.map((c) => (
+                      <div key={c.id} className="space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                          <span className="text-xs font-extrabold text-slate-900">{c.buyer}</span>
+                          <span className="text-[10px] text-slate-400">{c.time}</span>
+                        </div>
+                        <div className="space-y-2 max-h-56 overflow-y-auto">
+                          {c.messages.map((m, idx) => (
+                            <div
+                              key={idx}
+                              className={`p-2.5 rounded-xl text-xs max-w-[80%] ${
+                                m.from === 'seller'
+                                  ? 'bg-[#0F3566] text-white ml-auto'
+                                  : 'bg-slate-100 text-slate-800'
+                              }`}
+                            >
+                              <p>{m.text}</p>
+                              <span className="text-[9px] opacity-75 block mt-0.5">{m.time}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <form onSubmit={sendSellerReply} className="flex gap-2 pt-1">
+                          <input
+                            type="text"
+                            value={chatReplyText}
+                            onChange={(e) => setChatReplyText(e.target.value)}
+                            placeholder="Tulis balasan untuk pembeli..."
+                            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                          />
+                          <button type="submit" className="px-4 py-2 rounded-xl bg-[#0F3566] text-white text-xs font-bold">
+                            Kirim
+                          </button>
+                        </form>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Sub-view: Pesanan Aktif */}
+                {sellerView === 'orders' && (
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Pesanan Aktif ({activeOrders.length})</h2>
+                    {activeOrders.map((ord) => (
+                      <div key={ord.id} className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3">
+                        <div className="text-xs">
+                          <p className="font-extrabold text-slate-900">
+                            {ord.id} • {ord.customer}
+                          </p>
+                          <p className="text-slate-600">
+                            {ord.item} • {formatRupiah(ord.total)} ({ord.method})
+                          </p>
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-blue-50 text-[#0F3566] text-[10px] font-bold">
+                            {ord.status}
+                          </span>
+                        </div>
+                        {ord.status !== 'Selesai' && (
+                          <button
+                            type="button"
+                            onClick={() => advanceOrderStatus(ord.id)}
+                            className="px-3 py-1.5 rounded-xl bg-[#0F3566] text-white text-[11px] font-bold shrink-0"
+                          >
+                            Update Status
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Sub-view: Jadwal Toko */}
+                {sellerView === 'schedule' && (
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Jadwal Operasional & Pickup Toko</h2>
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Jam Operasional</label>
+                      <input
+                        type="text"
+                        value={mitraSchedule}
+                        onChange={(e) => setMitraSchedule(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => triggerToast('Jadwal operasional toko disimpan!')}
+                      className="px-5 py-2.5 rounded-full bg-[#0F3566] text-white text-xs font-bold"
+                    >
+                      Simpan Jadwal
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <PartnerBottomNav active="produkSaya" />
             </div>
           )}
         </div>
