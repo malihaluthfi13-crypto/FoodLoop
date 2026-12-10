@@ -32,11 +32,21 @@
       overflow: hidden;
       touch-action: manipulation;
     }
+    /* Cegah auto-zoom Safari iOS/iPadOS dengan ukuran font minimal 16px pada form kontrol */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
     .safe-top-pad {
       padding-top: max(12px, var(--safe-top));
     }
     .safe-bottom-pad {
-      padding-bottom: max(10px, var(--safe-bottom));
+      padding-bottom: max(12px, var(--safe-bottom));
+    }
+    .safe-shell-pad {
+      padding-top: max(12px, var(--safe-top));
+      padding-bottom: max(12px, var(--safe-bottom));
+      padding-left: max(16px, var(--safe-left));
+      padding-right: max(16px, var(--safe-right));
     }
     /* Hide scrollbar for Chrome, Safari and Opera */
     .no-scrollbar::-webkit-scrollbar {
@@ -266,7 +276,7 @@
         originalPrice: 15000,
         discount: '33%',
         rating: 4.8,
-        reviews: '120 ulasan',
+        reviews: '120 terjual',
         sold: '120 terjual',
         stock: 50,
         weightKg: 2.0,
@@ -288,7 +298,7 @@
         originalPrice: 20000,
         discount: '25%',
         rating: 4.7,
-        reviews: '95 ulasan',
+        reviews: '95 terjual',
         sold: '95 terjual',
         stock: 30,
         weightKg: 1.0,
@@ -310,7 +320,7 @@
         originalPrice: 16000,
         discount: '25%',
         rating: 4.9,
-        reviews: '140 ulasan',
+        reviews: '140 terjual',
         sold: '140 terjual',
         stock: 45,
         weightKg: 3.0,
@@ -509,7 +519,7 @@
         id: '#FL-20261210-1081',
         customer: 'Viya Rahmawati',
         item: 'Paket Roti Sore x2',
-        total: 30000,
+        total: 32000,
         method: 'Ambil di Lokasi',
         status: 'Perlu Siap'
       },
@@ -517,7 +527,7 @@
         id: '#FL-20261210-1082',
         customer: 'Raka Pratama',
         item: 'Nasi Ayam Sehat x1',
-        total: 14000,
+        total: 16000,
         method: 'Kurir Instan',
         status: 'Diproses'
       }
@@ -632,7 +642,7 @@
       const [userName, setUserName] = useState('Viya');
       const [userEmail, setUserEmail] = useState('viya@gmail.com');
 
-      // Registrasi & Profil Mitra Lengkap State (Mockup 3)
+      // Registrasi & Profil Mitra Lengkap State
       const [mitraPicName, setMitraPicName] = useState('');
       const [mitraEmail, setMitraEmail] = useState('');
       const [mitraPhone, setMitraPhone] = useState('');
@@ -648,7 +658,7 @@
       const [mitraPromoActive, setMitraPromoActive] = useState(true);
       const [mitraBalance, setMitraBalance] = useState(1480000);
 
-      // Seller Dashboard Sub-views & Tabs (Mockup 4)
+      // Seller Dashboard Sub-views & Tabs
       const [sellerSubTab, setSellerSubTab] = useState('ringkasan'); // 'ringkasan' | 'pesanan' | 'produk'
       const [sellerView, setSellerView] = useState('dashboard'); // 'dashboard' | 'products' | 'addProduct' | 'curation' | 'balance' | 'promo' | 'chat' | 'orders' | 'schedule'
       const [curationItems, setCurationItems] = useState(INITIAL_CURATION_ITEMS);
@@ -686,7 +696,7 @@
         points: 340
       });
 
-      // Jumat Berkah State (Mockup 1 & Mockup 2)
+      // Jumat Berkah State
       const [jumatAudienceTab, setJumatAudienceTab] = useState('konsumen'); // 'konsumen' | 'mitra'
       const [jumatLiked, setJumatLiked] = useState(false);
       const [infaqNominal, setInfaqNominal] = useState(50000);
@@ -704,11 +714,37 @@
         collectedFunds: 42850000
       });
 
-      // Partner Mode (Mitra) Add Surplus Form State
+      // Partner Mode (Mitra) Add Surplus Form State + Image Upload Preview
       const [newSurplusName, setNewSurplusName] = useState('');
       const [newSurplusCategory, setNewSurplusCategory] = useState('makanan');
       const [newSurplusPrice, setNewSurplusPrice] = useState('');
       const [newSurplusStock, setNewSurplusStock] = useState('10');
+      const [newSurplusImagePreview, setNewSurplusImagePreview] = useState('');
+      const [newSurplusImageName, setNewSurplusImageName] = useState('');
+
+      const handleProductImageUpload = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        setNewSurplusImageName(file.name);
+
+        // Gunakan FileReader agar data URL stabil dan langsung tampil di kartu produk baru
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            setNewSurplusImagePreview(reader.result);
+          }
+        };
+        reader.onerror = () => {
+          const objectUrl = URL.createObjectURL(file);
+          setNewSurplusImagePreview(objectUrl);
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const clearUploadedProductImage = () => {
+        setNewSurplusImagePreview('');
+        setNewSurplusImageName('');
+      };
 
       // Toast Notification
       const [toast, setToast] = useState(null);
@@ -727,9 +763,10 @@
         }
       }, [screen]);
 
-      // Cart Calculations
+      // Cart Calculations (Biaya layanan/admin tetap Rp2.000)
+      const SERVICE_FEE = 2000;
       const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
-      const serviceFee = cart.length > 0 ? 5000 : 0;
+      const serviceFee = cart.length > 0 ? SERVICE_FEE : 0;
       const discount = appliedVoucher && subtotal >= appliedVoucher.minSpend ? appliedVoucher.discountAmount : 0;
       const finalTotal = Math.max(0, subtotal + serviceFee - discount);
       const totalCartItems = cart.reduce((acc, item) => acc + item.qty, 0);
@@ -782,6 +819,13 @@
           pakan: 'Pakan Ternak & Limbah',
           kompos: 'Kompos & Produk Olahan'
         };
+        const fallbackImage =
+          newSurplusCategory === 'makanan'
+            ? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80'
+            : newSurplusCategory === 'pakan'
+            ? 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=600&q=80'
+            : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=80';
+
         const newItem = {
           id: Date.now(),
           name: newSurplusName,
@@ -799,13 +843,8 @@
           partner: mitraStoreName || 'Toko Roti Sedap',
           location: 'Bandung',
           deadline: 'Hari ini, 21:00 WIB',
-          status: 'Perlu Kurasi',
-          image:
-            newSurplusCategory === 'makanan'
-              ? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80'
-              : newSurplusCategory === 'pakan'
-              ? 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=600&q=80'
-              : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=80',
+          status: 'Tayang',
+          image: newSurplusImagePreview || fallbackImage,
           description: 'Produk terverifikasi standar kelayakan pangan & sirkular FOODLOOP.'
         };
         setProducts([newItem, ...products]);
@@ -822,8 +861,11 @@
         ]);
         setNewSurplusName('');
         setNewSurplusPrice('');
-        setSellerView('dashboard');
-        triggerToast('Produk ditambahkan & masuk antrean Tahap Kurasi!');
+        setNewSurplusImagePreview('');
+        setNewSurplusImageName('');
+        setSellerView('products');
+        setSellerSubTab('produk');
+        triggerToast('Produk & foto berhasil ditambahkan ke katalog!');
       };
 
       const handleDonatePortion = (portions, price, label) => {
@@ -999,7 +1041,7 @@
         </div>
       );
 
-      // Bottom Navigation Component (Penjual / Mitra Dashboard — Mockup 4)
+      // Bottom Navigation Component (Penjual / Mitra Dashboard)
       const PartnerBottomNav = ({ active }) => (
         <div className="shrink-0 w-full bg-white border-t border-slate-200 px-2 sm:px-6 pt-2 pb-[max(10px,var(--safe-bottom))] flex items-center justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
           <button
@@ -1077,13 +1119,13 @@
           {screen === 'splash' && (
             <div
               onClick={() => navigateTo('onboarding')}
-              className="relative flex-1 w-full bg-white flex flex-col items-center justify-center p-6 sm:p-10 safe-top-pad safe-bottom-pad cursor-pointer overflow-hidden"
+              className="relative flex-1 w-full bg-white flex flex-col items-center justify-center safe-shell-pad cursor-pointer overflow-hidden"
             >
               <LeafCornerDecor />
               <div className="animate-fade-in scale-110">
                 <FoodloopLogo size="lg" showTagline={true} />
               </div>
-              <div className="absolute bottom-12 flex flex-col items-center gap-2">
+              <div className="absolute bottom-[max(44px,var(--safe-bottom))] flex flex-col items-center gap-2">
                 <div className="w-8 h-1 bg-blue-100 rounded-full overflow-hidden">
                   <div className="w-1/2 h-full bg-[#0F3566] animate-pulse" />
                 </div>
@@ -1094,7 +1136,7 @@
 
           {/* ==================== 2. ONBOARDING ==================== */}
           {screen === 'onboarding' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 sm:p-8 safe-top-pad safe-bottom-pad overflow-hidden">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-between safe-shell-pad overflow-hidden">
               <LeafCornerDecor />
               <div className="flex justify-end z-10 max-w-2xl w-full mx-auto">
                 <button
@@ -1147,7 +1189,7 @@
 
           {/* ==================== 3. MASUK (LOGIN) ==================== */}
           {screen === 'login' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 sm:p-8 safe-top-pad safe-bottom-pad overflow-y-auto">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-between safe-shell-pad overflow-y-auto">
               <LeafCornerDecor />
               <div className="mt-2 z-10 max-w-lg w-full mx-auto">
                 <FoodloopLogo size="md" showTagline={true} />
@@ -1204,7 +1246,7 @@
                       type="text"
                       defaultValue={userEmail}
                       placeholder="Email atau Nomor HP"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566] bg-white"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566] bg-white"
                     />
                   </div>
 
@@ -1214,7 +1256,7 @@
                       type={showPassword ? 'text' : 'password'}
                       defaultValue="foodloop2026"
                       placeholder="Password"
-                      className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566] bg-white"
+                      className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566] bg-white"
                     />
                     <button
                       type="button"
@@ -1289,7 +1331,7 @@
             </div>
           )}
 
-          {/* ==================== REGISTRASI & LOGIN MITRA (MOCKUP 3) ==================== */}
+          {/* ==================== REGISTRASI & LOGIN MITRA ==================== */}
           {screen === 'mitraRegister' && (
             <div className="relative flex-1 w-full bg-white flex flex-col overflow-hidden">
               <div className="bg-white px-4 sm:px-8 pt-[max(12px,var(--safe-top))] pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
@@ -1306,7 +1348,7 @@
                 <div className="w-9" />
               </div>
 
-              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 space-y-4 max-w-3xl w-full mx-auto safe-bottom-pad">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 space-y-4 max-w-3xl w-full mx-auto pb-[max(24px,var(--safe-bottom))]">
                 {/* Toggle Konsumen / Mitra */}
                 <div className="bg-slate-100 p-1 rounded-full grid grid-cols-2 border border-slate-200/80">
                   <button
@@ -1355,7 +1397,7 @@
                           value={mitraPicName}
                           onChange={(e) => setMitraPicName(e.target.value)}
                           placeholder="Nama Lengkap PIC"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                         />
                       </div>
                     </div>
@@ -1369,7 +1411,7 @@
                           value={mitraEmail}
                           onChange={(e) => setMitraEmail(e.target.value)}
                           placeholder="email@contoh.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                         />
                       </div>
                     </div>
@@ -1383,7 +1425,7 @@
                           value={mitraPhone}
                           onChange={(e) => setMitraPhone(e.target.value)}
                           placeholder="0812xxxxxxx"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                         />
                       </div>
                     </div>
@@ -1397,7 +1439,7 @@
                           value={mitraDomicile}
                           onChange={(e) => setMitraDomicile(e.target.value)}
                           placeholder="Alamat tempat tinggal"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                         />
                       </div>
                     </div>
@@ -1411,7 +1453,7 @@
                           value={mitraStoreName}
                           onChange={(e) => setMitraStoreName(e.target.value)}
                           placeholder="Nama Toko / Usaha"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                         />
                       </div>
                     </div>
@@ -1421,7 +1463,7 @@
                       <select
                         value={mitraCategory}
                         onChange={(e) => setMitraCategory(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-800 font-medium focus:outline-none focus:border-[#0F3566]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 font-medium focus:outline-none focus:border-[#0F3566]"
                       >
                         <option value="Restoran / UMKM / Peternak">Restoran / UMKM / Peternak</option>
                         <option value="Bakery & Kafe">Bakery & Kafe</option>
@@ -1438,7 +1480,7 @@
                         value={mitraNib}
                         onChange={(e) => setMitraNib(e.target.value)}
                         placeholder="Masukkan 13 digit NIB"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                       />
                     </div>
 
@@ -1474,7 +1516,7 @@
                         value={mitraStoreAddress}
                         onChange={(e) => setMitraStoreAddress(e.target.value)}
                         placeholder="Alamat operasional usaha"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                       />
                     </div>
 
@@ -1485,7 +1527,7 @@
                         value={mitraStorePhone}
                         onChange={(e) => setMitraStorePhone(e.target.value)}
                         placeholder="Nomor telepon operasional"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#0F3566]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0F3566]"
                       />
                     </div>
                   </div>
@@ -1517,7 +1559,7 @@
 
           {/* ==================== 4. DAFTAR AKUN KONSUMEN ==================== */}
           {screen === 'register' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-between p-6 sm:p-8 safe-top-pad safe-bottom-pad overflow-y-auto">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-between safe-shell-pad overflow-y-auto">
               <LeafCornerDecor />
               <div className="z-10 max-w-md w-full mx-auto">
                 <button
@@ -1551,7 +1593,7 @@
                       value={userName}
                       onChange={(e) => setUserName(e.target.value)}
                       placeholder="Nama Lengkap"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566]"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566]"
                     />
                   </div>
 
@@ -1563,7 +1605,7 @@
                       value={userEmail}
                       onChange={(e) => setUserEmail(e.target.value)}
                       placeholder="Email atau Nomor HP"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566]"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566]"
                     />
                   </div>
 
@@ -1574,7 +1616,7 @@
                       required
                       defaultValue="foodloop2026"
                       placeholder="Password"
-                      className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566]"
+                      className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566]"
                     />
                     <button
                       type="button"
@@ -1612,7 +1654,7 @@
 
           {/* ==================== 5. LUPA PASSWORD ==================== */}
           {screen === 'forgot' && (
-            <div className="relative flex-1 w-full bg-white flex flex-col justify-center p-6 safe-top-pad safe-bottom-pad">
+            <div className="relative flex-1 w-full bg-white flex flex-col justify-center safe-shell-pad">
               <LeafCornerDecor />
               <div className="bg-white rounded-3xl p-6 shadow-lg border border-slate-100 z-10 text-center max-w-md w-full mx-auto">
                 <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0F3566] flex items-center justify-center mx-auto mb-4">
@@ -1637,7 +1679,7 @@
                       type="email"
                       required
                       placeholder="Email Anda"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566]"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566]"
                     />
                   </div>
                   <button
@@ -1725,7 +1767,7 @@
                       if (e.key === 'Enter') navigateTo('marketplace');
                     }}
                     placeholder="Cari makanan, pakan ternak, kompos..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs shadow-sm focus:outline-none focus:border-[#0F3566]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 shadow-sm focus:outline-none focus:border-[#0F3566]"
                   />
                 </div>
 
@@ -1856,7 +1898,7 @@
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Cari produk surplus, pakan, kompos..."
-                      className="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F3566]/20"
+                      className="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F3566]/20"
                     />
                   </div>
 
@@ -2096,7 +2138,7 @@
                       value={promoCodeInput}
                       onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
                       placeholder="Masukkan kode promo (mis. HEMAT10)"
-                      className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0F3566]"
+                      className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0F3566]"
                     />
                     <button
                       type="button"
@@ -2260,7 +2302,7 @@
                         <span className="font-semibold">{formatRupiah(subtotal)}</span>
                       </div>
                       <div className="flex justify-between text-xs text-slate-600">
-                        <span>Biaya Layanan & Kemasan</span>
+                        <span>Biaya Layanan</span>
                         <span className="font-semibold">{formatRupiah(serviceFee)}</span>
                       </div>
                       {discount > 0 && (
@@ -2405,7 +2447,7 @@
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="text-xs font-bold text-[#0F3566] bg-transparent focus:outline-none"
+                      className="font-bold text-[#0F3566] bg-transparent focus:outline-none"
                     >
                       <option value="GoPay / Foodloop Wallet">GoPay</option>
                       <option value="QRIS">QRIS</option>
@@ -2414,17 +2456,34 @@
                   </div>
                 </div>
 
-                <div className="pt-2">
-                  <div className="flex justify-between items-center mb-3 px-1">
-                    <span className="text-xs text-slate-500 font-semibold">Total Pembayaran</span>
+                <div className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm text-xs space-y-1.5">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Subtotal Produk</span>
+                    <span>{formatRupiah(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Biaya Layanan</span>
+                    <span>+{formatRupiah(serviceFee)}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-emerald-600 font-semibold">
+                      <span>Diskon Voucher</span>
+                      <span>-{formatRupiah(discount)}</span>
+                    </div>
+                  )}
+                  <div className="border-t border-slate-100 pt-1.5 flex justify-between items-center">
+                    <span className="text-slate-700 font-bold">Total Pembayaran</span>
                     <span className="text-lg font-extrabold text-[#0F3566]">{formatRupiah(finalTotal)}</span>
                   </div>
+                </div>
+
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={handleCheckoutComplete}
                     className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-sm shadow-lg transition"
                   >
-                    Bayar Sekarang
+                    Bayar Sekarang • {formatRupiah(finalTotal)}
                   </button>
                 </div>
               </div>
@@ -2435,7 +2494,7 @@
 
           {/* ==================== 17. STATUS TRANSAKSI BERHASIL ==================== */}
           {screen === 'txSuccess' && (
-            <div className="flex-1 w-full bg-white flex flex-col justify-between p-5 sm:p-8 safe-top-pad safe-bottom-pad overflow-y-auto max-w-2xl mx-auto">
+            <div className="flex-1 w-full bg-white flex flex-col justify-between p-5 sm:p-8 pt-[max(16px,var(--safe-top))] pb-[max(16px,var(--safe-bottom))] overflow-y-auto max-w-2xl mx-auto">
               <div className="text-center mt-2">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-teal-500 to-[#0F3566] text-white flex items-center justify-center mx-auto shadow-lg mb-3">
                   <Icon name="Check" size={34} strokeWidth={3} />
@@ -2601,7 +2660,7 @@
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-6 space-y-3 max-w-2xl mx-auto w-full safe-bottom-pad">
+                <div className="p-4 sm:p-6 space-y-3 max-w-2xl mx-auto w-full pb-[max(20px,var(--safe-bottom))]">
                   <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                     <div className="flex items-center gap-2 text-xs font-extrabold text-[#0F3566] mb-3">
                       <Icon name="Truck" size={16} />
@@ -2674,7 +2733,7 @@
                 <h1 className="text-base font-extrabold text-slate-900">Pelacakan Pesanan</h1>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full safe-bottom-pad">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-2xl mx-auto w-full pb-[max(20px,var(--safe-bottom))]">
                 <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-xs space-y-1">
                   <p className="font-extrabold text-slate-900">ID Pesanan: #FL-20261209-0412</p>
                   <p className="text-slate-600">
@@ -2804,7 +2863,7 @@
             </div>
           )}
 
-          {/* ==================== 20. JUMAT BERKAH (MOCKUP 1 & MOCKUP 2) ==================== */}
+          {/* ==================== 20. JUMAT BERKAH ==================== */}
           {screen === 'jumatBerkah' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden bg-[#F8FAFC]">
               {/* Top Header */}
@@ -2857,7 +2916,7 @@
                     </div>
                   </div>
 
-                  {/* Segmented Toggle Konsumen / Mitra (Mockup 2) */}
+                  {/* Segmented Toggle Konsumen / Mitra */}
                   <div className="mt-2.5 bg-slate-100 p-1 rounded-xl grid grid-cols-2 border border-slate-200/70">
                     <button
                       type="button"
@@ -2889,7 +2948,7 @@
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-4xl w-full mx-auto pb-24">
                 {jumatAudienceTab === 'konsumen' ? (
                   <>
-                    {/* Hero Banner Mockup 1 */}
+                    {/* Hero Banner */}
                     <div className="relative rounded-2xl bg-gradient-to-r from-[#17436B] via-[#1E5685] to-[#2B6EA6] p-4 sm:p-6 text-white overflow-hidden shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="relative z-10 max-w-md">
                         <h2 className="text-lg sm:text-xl font-extrabold leading-tight">
@@ -3029,7 +3088,7 @@
                     </div>
                   </>
                 ) : (
-                  /* ==================== JUMAT BERKAH — INFAK & SEDEKAH UANG (MOCKUP 2) ==================== */
+                  /* ==================== JUMAT BERKAH — INFAK & SEDEKAH UANG ==================== */
                   <>
                     <div className="relative rounded-2xl bg-gradient-to-r from-[#164268] via-[#1E5685] to-[#2B6FA6] p-4 sm:p-6 text-white overflow-hidden shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="relative z-10 max-w-md space-y-2">
@@ -3108,7 +3167,7 @@
                               const num = parseInt(e.target.value.replace(/\D/g, ''), 10);
                               setInfaqNominal(isNaN(num) ? 0 : num);
                             }}
-                            className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#0F3566]"
+                            className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-[#0F3566]"
                           />
                           <Icon name="Check" size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-600" />
                         </div>
@@ -3276,7 +3335,7 @@
 
               {/* Modal Dokumentasi Distribusi */}
               {showDocumentationModal && (
-                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center safe-shell-pad">
                   <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-extrabold text-slate-900">Dokumentasi Distribusi Pekan Lalu</h3>
@@ -3309,7 +3368,7 @@
 
               {/* Modal Laporan Transparansi Keuangan */}
               {showTransparencyModal && (
-                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center safe-shell-pad">
                   <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-extrabold text-slate-900">Laporan Transparansi Keuangan</h3>
@@ -3427,10 +3486,10 @@
             </div>
           )}
 
-          {/* ==================== 22. MODE MITRA & DASHBOARD PENJUAL (MOCKUP 4) ==================== */}
+          {/* ==================== 22. MODE MITRA & DASHBOARD PENJUAL ==================== */}
           {screen === 'partnerDashboard' && (
             <div className="flex-1 w-full flex flex-col overflow-hidden bg-[#F8FAFC]">
-              {/* Top Navy Store Header (Mockup 4) */}
+              {/* Top Navy Store Header */}
               <div className="bg-[#0F3566] text-white px-4 sm:px-8 pt-[max(14px,var(--safe-top))] pb-3 shrink-0 shadow-sm">
                 <div className="max-w-5xl w-full mx-auto">
                   <div className="flex items-center justify-between gap-3">
@@ -3440,6 +3499,7 @@
                         onClick={() => {
                           if (sellerView !== 'dashboard') {
                             setSellerView('dashboard');
+                            setSellerSubTab('ringkasan');
                           } else {
                             navigateTo('home');
                           }
@@ -3479,7 +3539,7 @@
                     </button>
                   </div>
 
-                  {/* 3 Sub-Tabs: Ringkasan Toko | Pesanan (2) | Produk (2) */}
+                  {/* 3 Sub-Tabs: Ringkasan Toko | Pesanan | Produk */}
                   <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
                     <button
                       type="button"
@@ -3750,15 +3810,16 @@
                         <Icon name="Plus" size={14} /> Tambah Produk
                       </button>
                     </div>
-                    <div className="space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {products.map((p) => (
-                        <div key={p.id} className="p-3 rounded-xl border border-slate-100 flex items-center justify-between gap-3">
+                        <div key={p.id} className="p-3 rounded-xl border border-slate-100 flex items-center justify-between gap-3 bg-slate-50/40">
                           <div className="flex items-center gap-3 min-w-0">
-                            <img src={p.image} alt={p.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                            <img src={p.image} alt={p.name} className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-200" />
                             <div className="min-w-0">
                               <p className="text-xs font-extrabold text-slate-900 truncate">{p.name}</p>
-                              <p className="text-[11px] text-slate-500">
-                                {formatRupiah(p.price)} • Stok: {p.stock} pcs • {p.categoryLabel}
+                              <p className="text-[11px] font-bold text-[#0F3566]">{formatRupiah(p.price)}</p>
+                              <p className="text-[10px] text-slate-500">
+                                Stok: {p.stock} pcs • {p.categoryLabel}
                               </p>
                             </div>
                           </div>
@@ -3771,23 +3832,70 @@
                   </div>
                 )}
 
-                {/* Sub-view: Tambah Produk */}
+                {/* Sub-view: Tambah Produk + Upload Foto & Image Preview */}
                 {sellerView === 'addProduct' && (
                   <form
                     onSubmit={handleAddPartnerProduct}
-                    className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm space-y-3"
+                    className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm space-y-3.5"
                   >
                     <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
                       <Icon name="Plus" size={16} className="text-[#0F3566]" />
                       <span>Daftarkan Surplus / Olahan Baru</span>
                     </h2>
 
+                    {/* Upload Foto Produk + Pratinjau Gambar */}
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-700 block">Foto Produk</label>
+                      <label className="w-full px-4 py-3 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 hover:bg-blue-50 cursor-pointer flex items-center gap-3 transition">
+                        <div className="w-10 h-10 rounded-xl bg-[#0F3566] text-white flex items-center justify-center shrink-0">
+                          <Icon name="ImagePlus" size={20} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-xs font-extrabold text-[#0F3566] truncate">
+                            {newSurplusImageName || 'Pilih Foto dari Galeri / Kamera'}
+                          </span>
+                          <span className="block text-[11px] text-slate-500">
+                            Format JPG, PNG, WEBP • Tampil langsung pada kartu produk
+                          </span>
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProductImageUpload}
+                          className="hidden"
+                        />
+                      </label>
+
+                      {newSurplusImagePreview && (
+                        <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 p-2.5 flex items-center gap-3">
+                          <img
+                            src={newSurplusImagePreview}
+                            alt="Pratinjau Produk"
+                            className="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-200"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <span className="text-[11px] font-extrabold text-emerald-700 block">
+                              Pratinjau Foto Siap Ditampilkan
+                            </span>
+                            <p className="text-xs font-bold text-slate-800 truncate">{newSurplusImageName}</p>
+                            <button
+                              type="button"
+                              onClick={clearUploadedProductImage}
+                              className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:underline"
+                            >
+                              <Icon name="Trash2" size={12} /> Hapus Foto
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Kategori Jalur Foodloop</label>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Kategori Jalur Foodloop</label>
                       <select
                         value={newSurplusCategory}
                         onChange={(e) => setNewSurplusCategory(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 font-semibold"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold"
                       >
                         <option value="makanan">1. Makanan Surplus Layak Konsumsi</option>
                         <option value="pakan">2. Sisa Makanan Kering (Pakan Ternak)</option>
@@ -3796,45 +3904,45 @@
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Nama Produk</label>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Nama Produk</label>
                       <input
                         type="text"
                         required
                         value={newSurplusName}
                         onChange={(e) => setNewSurplusName(e.target.value)}
                         placeholder="Contoh: Croissant Box Sore / Kompos 2kg"
-                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Foodloop (Rp)</label>
+                        <label className="text-xs font-bold text-slate-700 block mb-1">Harga Foodloop (Rp)</label>
                         <input
                           type="number"
                           required
                           value={newSurplusPrice}
                           onChange={(e) => setNewSurplusPrice(e.target.value)}
                           placeholder="15000"
-                          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Stok Tersedia</label>
+                        <label className="text-xs font-bold text-slate-700 block mb-1">Stok Tersedia</label>
                         <input
                           type="number"
                           value={newSurplusStock}
                           onChange={(e) => setNewSurplusStock(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
                         />
                       </div>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full py-3 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-xs shadow"
+                      className="w-full py-3.5 rounded-full bg-[#0F3566] hover:bg-blue-900 text-white font-bold text-xs shadow"
                     >
-                      Ajukan ke Tahap Kurasi & Marketplace
+                      Tayangkan ke Katalog & Marketplace
                     </button>
                   </form>
                 )}
@@ -3954,7 +4062,7 @@
                             value={chatReplyText}
                             onChange={(e) => setChatReplyText(e.target.value)}
                             placeholder="Tulis balasan untuk pembeli..."
-                            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                            className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200"
                           />
                           <button type="submit" className="px-4 py-2 rounded-xl bg-[#0F3566] text-white text-xs font-bold">
                             Kirim
@@ -4001,12 +4109,12 @@
                   <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
                     <h2 className="text-sm font-extrabold text-slate-900">Jadwal Operasional & Pickup Toko</h2>
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Jam Operasional</label>
+                      <label className="text-xs font-bold text-slate-600 block mb-1">Jam Operasional</label>
                       <input
                         type="text"
                         value={mitraSchedule}
                         onChange={(e) => setMitraSchedule(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
                       />
                     </div>
                     <button
